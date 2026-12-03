@@ -49,7 +49,8 @@ Authoritative list: **`src/manuscript_variables.py::generate_variables()`**. See
 **Policy:**
 
 - Config- and fixture-derived tokens (`{{PROTOCOL_*}}`, `{{BIOMIMETIC_*}}`) may use defaults when `--allow-draft` is set.
-- Measurement tokens (`{{SNR_OPERATING_DB}}`, `{{IMPROVEMENT_FACTOR_*}}`) must come from analysis NPZ/JSON when publishing.
+- Confirm the response-time NPZ supplies `{{IMPROVEMENT_FACTOR_*}}` when publishing.
+- Label `{{SNR_OPERATING_DB}}` and `{{BEAM_WIDTH_*}}` as model defaults when the tracked inputs lack the operating-point and beamwidth values.
 - Do not hand-edit substituted files under `output/manuscript/`.
 
 **Adding a VAR token:**
@@ -86,12 +87,12 @@ Each manuscript figure label must appear in **`output/figures/figure_registry.js
 
 | Label | Typical section | Generator domain |
 | --- | --- | --- |
-| `fig:atmospheric_transmission` | Methodology / results | `src/core.py`, `src/figures.py` |
+| `fig:atmospheric_transmission` | Methodology / results | [`src/core.py`](../../src/core.py), [`src/figures/`](../../src/figures/) |
 | `fig:sensilla_wavelength_matching` | Methodology | `src/sensilla.py` |
 | `fig:chc_spectra_example` | Methodology | `src/spectroscopy.py` |
 | `fig:response_time_comparison` | `03_experimental_results.md` | `src/core.py` timing maps |
-| `fig:composite_cross_domain_overview` | Results | `src/figures.py` evidence ladder |
-| `fig:empirical_ir_axes` | `07_empirical_studies.md` | `src/figures.py` three-axis synthesis |
+| `fig:composite_cross_domain_overview` | Results | [`src/figures/`](../../src/figures/) evidence ladder |
+| `fig:empirical_ir_axes` | `07_empirical_studies.md` | [`src/figures/`](../../src/figures/) three-axis synthesis |
 | `fig:app_detection_limits` | Appendix detection limits | `src/case_studies/detection_limits` |
 | `fig:app_env_channel` | Appendix environmental channel | environmental case study |
 | `fig:integrated_info` | Appendix | integrated analysis |
@@ -108,7 +109,7 @@ Captions include a **generation method** sentence and validation note per `src/f
 
 ### Adding a figure
 
-1. Implement generator in `src/figures.py` or `src/case_studies/`.
+1. Implement the generator in [`src/figures/`](../../src/figures/) or [`src/case_studies/`](../../src/case_studies/).
 2. Wire thin script under `scripts/`.
 3. Add label → filename mapping in `src/figure_registry_builder.py` and methods/alt text in `figure_registry_contract.py` / `viz/figure_helpers.py`.
 4. Add LaTeX figure block and `\Cref{fig:…}` references in manuscript.

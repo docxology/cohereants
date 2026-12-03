@@ -35,7 +35,7 @@ Treat **`generate_variables()`** as source of truth. Illustrative tokens:
 | `{{PROTOCOL_POWER_DENSITY_MW_CM2}}` | IR power density protocol | fixtures |
 | `{{PROTOCOL_MIN_N}}` | Minimum pre-registered N | fixtures |
 | `{{PROTOCOL_THERMAL_CONTROL}}` | Thermal control wording | fixtures |
-| `{{SNR_OPERATING_DB}}` | Operating SNR | NPZ + `detection_limits_spec.json` |
+| `{{SNR_OPERATING_DB}}` | Model operating SNR | Configured default, with overrides from `snr_db` in the detection-limit NPZ and optional `detection_limits_spec.json` |
 | `{{FIGURE_WIDTH_RESPONSE_TIME}}` | LaTeX width **fraction** for timing figure (manuscript appends `\textwidth`) | constants (`1.0`) |
 | `{{FIGURE_WIDTH_COMPOSITE}}` | LaTeX width **fraction** for composite figure | constants (`0.95`) |
 | `{{GENERATED_AT_UTC}}` | ISO timestamp | generated at run time |
@@ -65,7 +65,7 @@ cohereants manuscript sections use **LaTeX** figure environments embedded in mar
 <!-- alt: One-sentence accessibility description; claim boundary. -->
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.9\textwidth]{../output/figures/response_time_comparison.png}
+\includegraphics[width=0.9\textwidth]{../../output/figures/response_time_comparison.png}
 \caption{...}
 \label{fig:response_time_comparison}
 \end{figure}

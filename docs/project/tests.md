@@ -6,9 +6,15 @@ Pytest suite over `src/` with **no mocks**. Configuration and the ≥90% coverag
 ## Run
 
 ```bash
-# From the project root after the quick-start setup:
-MPLBACKEND=Agg uv run pytest tests/ --cov=src --cov-report=term-missing
+# From a disposable project checkout after the quick-start setup:
+MPLBACKEND=Agg uv run --no-sync --python 3.13 python -m pytest tests/ --cov=src --cov-report=term-missing
 ```
+
+Figure generation tests write to `output/`. The checks in
+`tests/test_pdf_compile_smoke.py` inspect files from the
+[pinned render](../rendering_pipeline.md). They skip when XeLaTeX or their required
+render artifacts are unavailable. The validation CLI check also needs the Template
+checkout at the path expected by the test.
 
 ## Layout
 

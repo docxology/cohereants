@@ -1,11 +1,15 @@
 # Quick start
 
-From the CohereAnts checkout, create a locked environment. Python 3.13 has wheels for the locked numerical dependencies. The repository's default interpreter file selects Python 3.15, which can require a Fortran toolchain to build SciPy.
+Create a locked environment in a disposable CohereAnts checkout. The figure tests
+write to `output/` in that checkout. The repository selects Python 3.15 by default.
+The instructions below select Python 3.13, which has wheels for the locked numerical
+dependencies on common platforms. Pass the same version to `uv sync` and `uv run`
+so both commands request one interpreter.
 
 ```bash
 uv sync --locked --python 3.13 --extra dev
 MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
-  uv run --no-sync python -m pytest tests/ --cov=src --cov-fail-under=90 -q
+  uv run --no-sync --python 3.13 python -m pytest tests/ --cov=src --cov-fail-under=90 -q
 ```
 
 These tests use finite arrays, local model fixtures, and, when present,
