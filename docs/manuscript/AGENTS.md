@@ -76,7 +76,7 @@ Figures use LaTeX `\includegraphics` + `\label{fig:…}` + `\Cref{fig:…}` in p
 1. **Alt text before figures:** `<!-- alt: ... -->` on the line immediately above `\begin{figure}` — never between `\begin{figure}` and `\includegraphics`.
 2. **List math:** in Markdown bullet lists, use `$...$` for micrometers and units; `\(...\)` breaks under Pandoc and yields `\mathrm` outside math mode in the PDF.
 3. **Figure width tokens:** `{{FIGURE_WIDTH_*}}` values are fractions only (`1.0`, `0.95`); the manuscript template appends `\textwidth`.
-4. **Page geometry:** `\usepackage[margin=0.2in]{geometry}` in `preamble.md` overrides the Layer 1 default 0.75in injection.
+4. **Page geometry.** `\usepackage[margin=0.2in,bottom=0.3in,footskip=14pt]{geometry}` in `preamble.md` reserves space for the numbered footer. The preamble caps figure heights at 85% of the text height while preserving aspect ratios and lets long code signatures wrap in nested lists.
 5. **Code fences:** use plain `um` in Python comment lines, not `\(\mu\mathrm{m}\)`.
 
 Regression tests: `tests/test_manuscript_latex_safety.py`, `tests/test_manuscript_variables.py`, and `@pytest.mark.requires_latex` checks in `tests/test_pdf_compile_smoke.py`.
