@@ -35,20 +35,79 @@ TEMPLATE_ROOT="$template_checkout" MPLBACKEND=Agg \
 ## Build and check both formats
 
 From the Template checkout, register the disposable project in an unused working slot.
-Stage 03 renders the combined PDF before the combined HTML. The pinned converter
-drops labels from this manuscript's LaTeX figures, and the HTML registry check
-reports `Rendered figure label/path mismatch`. The reference and validation commands
-require a completed Stage 03. Follow [CohereAnts issue #13](https://github.com/docxology/cohereants/issues/13).
-The release HTML is available in the [tracked web snapshot](../output/web/).
+Stage 03 renders the PDF before the combined HTML. The pinned writer can leave a
+partial index and exit successfully after reporting `Rendered figure label/path mismatch`.
+Stage 04 can also pass its available checks in that state. The figure check below
+requires the combined index to contain every authored LaTeX figure ID once and to
+carry its exact registered alternative before proceeding to link and validation checks.
+Follow [CohereAnts issue #13](https://github.com/docxology/cohereants/issues/13) for
+qualification of a compatible Template revision. The [tracked web snapshot](../output/web/)
+remains available for reading.
 
 ```bash
-cd "$template_checkout"
-uv sync --locked --python 3.14 --no-dev
-mkdir -p projects/working
-ln -s "$cohereants_checkout" projects/working/cohereants
-uv run --no-sync --python 3.14 python scripts/pipeline/stage_03_render.py --project working/cohereants --skip-manuscript-hydration &&
-  uv run --no-sync --python 3.14 python "$cohereants_checkout/scripts/link_web_references.py" "$cohereants_checkout/output" &&
+(
+  set -e
+  cd "$template_checkout"
+  uv sync --locked --python 3.14 --no-dev
+  mkdir -p projects/working
+  ln -s "$cohereants_checkout" projects/working/cohereants
+  uv run --no-sync --python 3.14 python scripts/pipeline/stage_03_render.py \
+    --project working/cohereants --skip-manuscript-hydration
+  uv run --no-sync --python 3.14 python - "$cohereants_checkout" <<'PY'
+from collections import Counter
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+import sys
+
+from infrastructure.rendering._figure_alt_registry import FigureAltRegistry
+from infrastructure.rendering._web_postprocess import replace_figure_alts
+from infrastructure.rendering.manuscript_discovery import discover_manuscript_files
+
+
+class FigureIDs(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = Counter()
+        self.images = Counter()
+        self.active_id = None
+
+    def handle_starttag(self, tag, attributes):
+        if tag == "figure":
+            self.active_id = dict(attributes).get("id")
+            self.ids[self.active_id] += 1
+        elif tag == "img" and self.active_id is not None:
+            self.images[self.active_id] += 1
+
+    def handle_endtag(self, tag):
+        if tag == "figure":
+            self.active_id = None
+
+
+project = Path(sys.argv[1])
+output = project / "output"
+registry_path = output / "figures/figure_registry.json"
+registry = FigureAltRegistry.load_optional(registry_path)
+index = (output / "web/index.html").read_text(encoding="utf-8")
+if replace_figure_alts(index, registry_path=registry_path) != index:
+    raise SystemExit("Combined HTML figure descriptions differ from the registry.")
+latex_label = re.compile(r"\\label\s*\{\s*(fig:[^}\s]+)\s*\}")
+expected = {
+    label
+    for source in discover_manuscript_files(project / "docs/manuscript")
+    for label in latex_label.findall(source.read_text(encoding="utf-8"))
+}
+figures = FigureIDs()
+figures.feed(index)
+if not expected or any(
+    registry.by_label(label) is None or figures.ids[label] != 1 or figures.images[label] != 1
+    for label in expected
+):
+    raise SystemExit("Combined HTML must contain each authored figure ID exactly once with an image and a registry entry.")
+PY
+  uv run --no-sync --python 3.14 python "$cohereants_checkout/scripts/link_web_references.py" "$cohereants_checkout/output"
   uv run --no-sync --python 3.14 python scripts/pipeline/stage_04_validate.py --project working/cohereants
+)
 ```
 
 The reference step reads the combined PDF's numbered equation and figure
