@@ -30,12 +30,13 @@ registry-backed `{{TOKEN}}` injection and `data/claim_ledger.yaml`. Ideal-State 
 ## Run
 
 ```bash
-# From the CohereAnts checkout:
+# From a disposable CohereAnts checkout:
 uv sync --locked --python 3.13 --extra dev
-MPLBACKEND=Agg uv run pytest tests/ --cov=src --cov-report=term-missing
+MPLBACKEND=Agg uv run --no-sync --python 3.13 python -m pytest tests/ --cov=src --cov-report=term-missing
 
-# Manuscript variables (allow draft when outputs missing):
-uv run python scripts/z_generate_manuscript_variables.py --allow-draft
+# Manuscript preview with the pinned Template checkout set as template_checkout:
+TEMPLATE_ROOT="$template_checkout" MPLBACKEND=Agg \
+  uv run --no-sync --python 3.13 python scripts/z_generate_manuscript_variables.py --allow-draft
 ```
 
 ## Layout
@@ -47,7 +48,7 @@ scripts/             generate_*.py, run_all_case_studies.py, z_generate_manuscri
 docs/manuscript/          NN_*.md + config.yaml + AGENTS.md
 data/claim_ledger.yaml   evidence registry numeric claims
 docs/                maintained guides and manuscript
-ISA.md               verification block + phase status
+docs/project/ISA.md    verification block + phase status
 ```
 
 ## Visualization

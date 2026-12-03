@@ -141,7 +141,7 @@ Engineering deliverables describe proposed IR-only assays with thermal controls:
 | Power density | {{PROTOCOL_POWER_DENSITY_MW_CM2}} mW/cm² | protocol default |
 | Thermal control | {{PROTOCOL_THERMAL_CONTROL}} | proposed assay |
 | Minimum N | ≥{{PROTOCOL_MIN_N}} per condition | preregistration |
-| SNR operating point | {{SNR_OPERATING_DB}} dB (model) | `output/data/detection_limits_spec.json` |
+| SNR operating point | {{SNR_OPERATING_DB}} dB | Configured model default in `src/manuscript_variables.py` |
 
 Mosquito thermal-IR host-seeking assays use skin-temperature blackbody sources ({{MOSQUITO_IR_SOURCE_TEMP_C}} °C, peak ~{{MOSQUITO_IR_PEAK_UM}} µm, range ~{{MOSQUITO_IR_RANGE_M}} m) and are not interchangeable with narrowband QCL olfactometry [@chandel2024thermal; @corfas2015trpa1]. *Melanophila* pit-organ photomechanic precedents anchor biomimetic bands {{BIOMIMETIC_IR_BAND_UM}} and literature thresholds {{BIOMIMETIC_THRESHOLD_MW_CM2}} mW/cm² [@schmitz2011infrared; @hammer2001sensitivity; @schmitztrenner2003spectral; @evans2005thermopneumatic; @siebke2014biomimetic].
 

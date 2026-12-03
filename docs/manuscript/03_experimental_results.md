@@ -39,14 +39,7 @@ The conservative interpretation is multimodal possibility, not multimodal proof.
 
 ### Sensilla Orientation and Directional Detection
 
-If sensilla function as directional electromagnetic antennas, this would explain observed self-orienting behaviors where sensilla hairs align toward odor sources. This orientation optimizes electromagnetic coupling and signal detection.
-
-**Directional Properties**: Sensilla exhibit properties consistent with directional antennas:
-- **Beam Width**: {{BEAM_WIDTH_LOW_DEG}}--{{BEAM_WIDTH_HIGH_DEG}}$^{\circ}$ half-power beamwidth
-- **Front-to-Back Ratio**: 10-20 dB directional selectivity
-- **Gain Pattern**: Maximum sensitivity in the forward direction
-
-**Behavioral validation**: Experimental studies show localization accuracy of $\pm 15\text{--}30^{\circ}$ in wind-tunnel assays, which is consistent with antenna-like gain patterns having 15-30$^{\circ}$ half-power beamwidths. However, these studies used chemical gradients, so controlled IR-only assays are required to disambiguate electromagnetic detection from volatile plume structure. See array directionality case study in \Cref{sec:app_sensilla_array}. We provide minimal falsifiers in the Discussion.
+The array models in \Cref{sec:app_sensilla_array} estimate directional gain from geometry and coupling. The reference half-power beamwidth of {{BEAM_WIDTH_LOW_DEG}}--{{BEAM_WIDTH_HIGH_DEG}}$^{\circ}$ comes from the manuscript's model defaults. Controlled orientation assays would be needed to determine whether directional gain contributes to observed insect behavior. The Discussion gives falsifiers for that hypothesis.
 
 ### Specialized Infrared Sensors
 
