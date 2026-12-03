@@ -1,6 +1,6 @@
 # AI Agent Instructions — cohereants
 
-Read this file before modifying **cohereants**. Pair with [`../AGENTS.md`](../AGENTS.md), [`../ISA.md`](project/ISA.md), and the template root agent docs when running pipeline stages.
+Read this file before modifying **cohereants**. Pair with [`../AGENTS.md`](../AGENTS.md), [`project/ISA.md`](project/ISA.md), and the template root agent docs when running pipeline stages.
 
 ---
 
@@ -92,7 +92,8 @@ grep -n "unittest.mock\|MagicMock\|@patch" tests/test_*.py  # inspect hits — l
 test -f output/figures/figure_registry.json && echo "registry ok"
 
 # 4. Variables (when manuscript changed)
-MPLBACKEND=Agg .venv/bin/python scripts/z_generate_manuscript_variables.py --allow-draft
+TEMPLATE_ROOT="$template_checkout" MPLBACKEND=Agg .venv/bin/python \
+  scripts/z_generate_manuscript_variables.py --allow-draft
 test -f output/data/manuscript_variables.json && echo "variables ok"
 ```
 

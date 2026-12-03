@@ -66,7 +66,7 @@ Link claims to code paths and artifacts.
 | Vague | Concrete |
 | --- | --- |
 | "Fast neural responses were modeled." | "`src.case_studies.neural_encoding` produces information-rate curves written to `output/data/` and cited in Appendix neural encoding." |
-| "Detection limits were analyzed." | "`{{SNR_OPERATING_DB}}` is read from `output/data/detection_limits_spec.json` after `scripts/generate_detection_limits.py` runs." |
+| "Detection limits were analyzed." | "`{{SNR_OPERATING_DB}}` uses the default model operating point with the tracked detection-limit inputs." |
 
 ---
 
