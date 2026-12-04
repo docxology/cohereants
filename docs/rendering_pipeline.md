@@ -38,7 +38,9 @@ From the Template checkout, register the disposable project in an unused working
 Stage 03 renders the PDF and the combined and split HTML readers. The
 [qualified converter](https://github.com/docxology/template/pull/442) preserves
 the authored LaTeX figure IDs. Check every figure and its alternative text
-before linking the equation and figure references and running Stage 04.
+before linking the equation and figure references and running Stage 04. The
+final command verifies that the rendered provenance matches the current
+sources and outputs.
 
 The [renderer qualification](https://github.com/docxology/template/issues/433)
 records a 67-page PDF, 19 HTML files and 16 labeled figures with their exact
@@ -108,6 +110,15 @@ if not expected or any(
 PY
   uv run --no-sync --python 3.14 python "$cohereants_checkout/scripts/link_web_references.py" "$cohereants_checkout/output"
   uv run --no-sync --python 3.14 python scripts/pipeline/stage_04_validate.py --project working/cohereants
+  uv run --no-sync --python 3.14 python - <<'PY'
+from pathlib import Path
+
+from infrastructure.validation.publication.rendered_provenance import validate_current_rendered_provenance
+
+result = validate_current_rendered_provenance(Path.cwd(), "working/cohereants")
+if not result.valid:
+    raise SystemExit("\n".join(map(str, result.issues)))
+PY
 )
 ```
 
