@@ -18,9 +18,9 @@ Hydration reuses these inputs without rerunning case studies. Use draft mode for
 editing previews with missing inputs.
 
 Set `cohereants_checkout` and `template_checkout` to absolute paths. Check out
-[Template revision `87704feae0a4490ef7dad9c931d268e8c30273c2`](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2).
+[Template revision `0a2dd6844e1ddef14d208b21c2bdacb4f2940d4f`](https://github.com/docxology/template/tree/0a2dd6844e1ddef14d208b21c2bdacb4f2940d4f).
 Use Pandoc 3.14 with pandoc-crossref built for Pandoc 3.14, XeLaTeX, and BibTeX.
-See the [Template prerequisites](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md).
+See the [Template prerequisites](https://github.com/docxology/template/blob/0a2dd6844e1ddef14d208b21c2bdacb4f2940d4f/docs/RUN_GUIDE.md).
 Use the CohereAnts lock for project tests and hydration. The project declares Python 3.11 or later.
 The locked install and manuscript checks were verified on CPython 3.14 and 3.15 on Linux x86-64.
 The example uses Python 3.15 for hydration. Use a separate Python 3.14 environment for the pinned Template renderer.
@@ -35,14 +35,15 @@ TEMPLATE_ROOT="$template_checkout" MPLBACKEND=Agg \
 ## Build and check both formats
 
 From the Template checkout, register the disposable project in an unused working slot.
-Stage 03 renders the PDF before the combined HTML. The pinned writer can leave a
-partial index and exit successfully after reporting `Rendered figure label/path mismatch`.
-Stage 04 can also pass its available checks in that state. The figure check below
-requires the combined index to contain every authored LaTeX figure ID once and to
-carry its exact registered alternative before proceeding to link and validation checks.
-Follow [CohereAnts issue #13](https://github.com/docxology/cohereants/issues/13) for
-qualification of a compatible Template revision. The [tracked web snapshot](../output/web/)
-remains available for reading.
+Stage 03 renders the PDF and the combined and split HTML readers. The
+[qualified converter](https://github.com/docxology/template/pull/442) preserves
+the authored LaTeX figure IDs. Check every figure and its alternative text
+before linking the equation and figure references and running Stage 04.
+
+The [renderer qualification](https://github.com/docxology/template/issues/433)
+records a 67-page PDF, 19 HTML files and 16 labeled figures with their exact
+alternatives for [this manuscript revision](https://github.com/docxology/cohereants/commit/1517fc594205431b35b7fd63e1ed4bd8c1f1f84d).
+The [tracked web snapshot](../output/web/) remains the archived edition.
 
 ```bash
 (
