@@ -13,6 +13,7 @@ Technical guide for `docs/` inside **cohereants** — the operational rulebook f
 | `README.md` | Hub index and navigation | Current |
 | `AGENTS.md` | This index | Current |
 | `agent_instructions.md` | Behavioral constraints (read-first) | Comprehensive |
+| [`api/README.md`](api/README.md) | Python exports, script entry points, and render handoffs | Current |
 | `architecture.md` | Domain module map, dependency direction | Comprehensive |
 | `testing_philosophy.md` | Zero-mock policy, 90% gate, mock-debt note | Comprehensive |
 | `rendering_pipeline.md` | Pinned PDF/HTML build | Comprehensive |

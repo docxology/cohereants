@@ -2,6 +2,7 @@
 
 The numerical and figure code lives in [`src/`](../../src/).
 [Architecture](../architecture.md) explains the dependency boundaries.
+The [Python API reference](../api/python.md) maps the package facade and module exports.
 The [scripts guide](scripts.md) describes the entry points.
 
 | Directory | Responsibility |
