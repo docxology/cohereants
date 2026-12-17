@@ -417,6 +417,7 @@ def test_create_statistical_summary_plot_all_panels():
     fig = visualizer.create_statistical_summary_plot(data, title="Summary")
     assert hasattr(fig, "savefig")
     assert len(fig.axes) >= 4
+    assert [label.get_text() for label in fig.axes[1].get_xticklabels()] == ["X", "Y"]
     plt.close(fig)
 
 

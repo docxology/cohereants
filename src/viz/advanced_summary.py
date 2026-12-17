@@ -47,7 +47,7 @@ def create_statistical_summary_plot(styler, data: Dict[str, Any], title: str = "
         ax = axes[0, 1]
         labels = list(data["boxplot_data"].keys())
         values = [data["boxplot_data"][label] for label in labels]
-        bp = ax.boxplot(values, labels=labels, patch_artist=True)
+        bp = ax.boxplot(values, tick_labels=labels, patch_artist=True)
         for patch, color in zip(bp["boxes"], colors):
             patch.set_facecolor(color)
             patch.set_alpha(0.7)
