@@ -1,6 +1,9 @@
 # Testing Philosophy: Zero-Mock Standard
 
-**cohereants** follows the Research Project Template contract: tests exercise real numpy/scipy/matplotlib code paths with no mock frameworks.
+**cohereants** follows the Research Project Template contract. Numerical and
+rendering tests exercise real NumPy, SciPy, and Matplotlib code. Existing
+Plotly adapter tests use module stubs. The autouse teardown fixture restores
+the original module imports afterward.
 
 ## Why Zero Mocks?
 
@@ -27,7 +30,7 @@ A green exit with **0 tests collected** is not a pass. Confirm collected count >
 
 ## Domain Test Layout
 
-Coverage is organized by domain module, not `test_coverage_*` shards:
+Primary coverage is organized by domain:
 
 | Area | Primary test modules |
 | --- | --- |
@@ -53,11 +56,10 @@ find src -name '*.py' -exec wc -l {} + | awk '$1>500'
 
 ## Test Environment
 
-`tests/conftest.py` must:
-
-- Set `MPLBACKEND=Agg` before matplotlib import
-- Add project `src/` to `sys.path`
-- Resolve paths from `__file__`, not process CWD (template runs pytest from repo root)
+The pytest configuration in [pyproject.toml](../pyproject.toml) adds `.` and
+`src` to the Python path. `tests/conftest.py` sets `MPLBACKEND=Agg` when the
+caller has supplied no backend and puts the project root derived from
+`__file__` on `sys.path`.
 
 ## Zero-Mock Checklist
 
@@ -66,7 +68,8 @@ Before submitting a test:
 - [ ] Uses real numpy/scipy arrays or on-disk fixtures under `tests/` or `output/data/`
 - [ ] Calls `src/` functions directly
 - [ ] Asserts numerical or structural properties, not call counts
-- [ ] No `unittest.mock`, `MagicMock`, `@patch`, or fake return injection
+- [ ] Add no `unittest.mock`, `MagicMock`, `@patch`, or fake computational
+      results. Exercise actual computation or rendering.
 - [ ] Timing assertions use bounds, not exact wall-clock values
 
 ## Structural Rule
