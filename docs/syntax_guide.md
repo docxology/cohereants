@@ -6,7 +6,10 @@ Manuscript syntax for **cohereants**: `{{TOKEN}}` variable injection, LaTeX figu
 
 ## 1. Variable Injection (`{{TOKEN}}`)
 
-Dynamic numeric or typeset values use doubled-brace tokens. Values come from `src/manuscript_variables.py::generate_variables()` and are written to:
+Dynamic numeric or typeset values use doubled-brace tokens. Edit the canonical
+sources under `docs/manuscript/`. Run hydration in a disposable checkout
+using the [pinned render guide](rendering_pipeline.md) to preserve the tracked
+edition in `output/manuscript/`. Hydration creates:
 
 - `output/data/manuscript_variables.json`
 - `output/manuscript/*.md` (substituted copies)
@@ -45,12 +48,32 @@ Treat **`generate_variables()`** as source of truth. Illustrative tokens:
 1. Add key in `generate_variables()` in `src/manuscript_variables.py`.
 2. Add assertion in `tests/test_manuscript_variables.py`.
 3. Reference as `{{NEW_TOKEN}}` in `docs/manuscript/*.md`.
-4. Run `scripts/z_generate_manuscript_variables.py`.
+4. Run the [hydration command](rendering_pipeline.md#prepare-the-resolved-sources)
+   in the disposable checkout.
 
 ### Detect unresolved tokens
 
-```bash
-grep -r "{{" output/manuscript/ 2>/dev/null && echo "UNRESOLVED" || echo "OK"
+```sh
+python - <<'PY'
+from pathlib import Path
+import re
+
+sections = sorted(Path("output/manuscript").glob("[0-9][0-9]_*.md"))
+if not sections:
+    raise SystemExit("No resolved manuscript sections. Run hydration first.")
+
+token = re.compile(r"\{\{[A-Z][A-Z0-9_]*\}\}")
+unresolved = {
+    section: sorted(set(token.findall(section.read_text(encoding="utf-8"))))
+    for section in sections
+}
+for section, tokens in unresolved.items():
+    if tokens:
+        print(f"{section}: {', '.join(tokens)}")
+if any(unresolved.values()):
+    raise SystemExit(1)
+print(f"No unresolved tokens in {len(sections)} numbered sections.")
+PY
 ```
 
 ---
