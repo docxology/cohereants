@@ -1,7 +1,9 @@
 # Troubleshooting local verification
 
 - **Dependency build fails.** Use the explicit `--python 3.13` in the
-  [quick start](quickstart.md) to select the supported wheel environment.
+  [quick start](quickstart.md) for the native test suite. The
+  [render guide](rendering_pipeline.md) specifies separate Python 3.15 and
+  Python 3.14 environments for hydration and Template.
 - **Hydration cannot import `infrastructure`.** Set `TEMPLATE_ROOT` to the pinned
   Template checkout before running the project script.
 - **An input array is missing.** Restore the corresponding tracked artifact from
@@ -10,7 +12,9 @@
   [the syntax guide](syntax_guide.md). Hydrate again before rendering.
 - **A figure is missing.** Check `output/figures/figure_registry.json` and the
   exact cited filename in the disposable checkout.
-- **Validation reports a missing or unsupported value.** Inspect
-  `output/reports/validation_report.json` and the
-  [claim ledger](../data/claim_ledger.yaml). For LaTeX failures, read
-  `output/pdf/_combined_manuscript.log` in the disposable checkout.
+- **Validation reports a missing or unsupported value.** In the disposable
+  checkout, inspect Stage 04's `output/reports/validation_report.json` and
+  compare the cited value with the [claim ledger](../data/claim_ledger.yaml).
+  If Stage 03 stopped during XeLaTeX compilation, start with
+  `output/pdf/_combined_manuscript.log` when it exists. An early failure may
+  leave only the Stage 03 command's diagnostic output.
