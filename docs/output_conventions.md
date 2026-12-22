@@ -17,3 +17,12 @@ The registry pairs each figure's filename with its label, description,
 generation method, and claim boundary. The data and figures used by the
 [offline build](rendering_pipeline.md) are retained artifacts from the same
 revision. Numerical interpretation belongs to the [manuscript](manuscript/README.md).
+
+## Package and deposit versions
+
+[`pyproject.toml`](../pyproject.toml) defines the Python package version.
+[`CITATION.cff`](../CITATION.cff) and the
+[manuscript configuration](manuscript/config.yaml) identify the paper
+and its deposit. Use the citation metadata and version DOI for an archived
+reader. Use the rendered provenance report to identify the source of a
+local rebuild.
