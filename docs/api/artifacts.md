@@ -21,3 +21,21 @@ The [variable source](../../src/manuscript_variables.py) and
 [claim ledger](../../data/claim_ledger.yaml) connect pre-render values and
 manuscript evidence. Follow the [rendering guide](../rendering_pipeline.md)
 for the ordering and validation of these file interfaces.
+
+## Figure records and validation evidence
+
+`output/figures/figure_registry.json` is a JSON object keyed by manuscript
+figure label. Each record contains `label`, `filename`, `path`, `caption`,
+and `metadata`. The path is relative to the project root. The
+[builder](../../src/figure_registry_builder.py) reads the caption sidecar
+when present and prefers the alt-text sidecar over the built-in alt text
+and caption fallback.
+
+The [registry contract](../../src/figure_registry_contract.py) supplies
+`metadata.method` and `metadata.validated_by` during generation. The latter
+names the intended checks. To establish the outcome for a particular build,
+read the **Figure registry** result in its
+`output/reports/validation_report.json` and bind the report to the
+same source and output through `output/reports/rendered_provenance.json`.
+Those checks cover the renderer's figure and artifact contracts. Read each
+entry's `metadata.claim_boundary` when interpreting its model output.

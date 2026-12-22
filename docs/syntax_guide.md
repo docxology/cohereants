@@ -133,6 +133,8 @@ Do not hard-code "Figure 3" — use `\Cref{fig:…}` so numbering stays correct.
 | `fig:app_active_inference` | `active_inference_trajectory.png` |
 
 Generation methods are documented in `src/figure_registry_contract.py::_FIGURE_METHODS`.
+See the [figure artifact contract](api/artifacts.md#figure-records-and-validation-evidence)
+for the registry fields and the current-build checks that use them.
 
 ---
 
