@@ -225,6 +225,7 @@ def array_pattern_2d(
     phi_range_deg: Tuple[float, float] = (0, 360),
     resolution_deg: float = 2.0,
     include_coupling: bool = True,
+    coupling_strength: float = 0.1,
 ) -> Dict[str, Union[np.ndarray, float]]:
     """
     Compute 2D radiation pattern for sensilla array across frequency range.
@@ -237,6 +238,7 @@ def array_pattern_2d(
         phi_range_deg: Azimuth angle range (degrees)
         resolution_deg: Angular resolution in degrees
         include_coupling: Whether to include mutual coupling effects
+        coupling_strength: Mutual coupling coefficient in [0, 1]
 
     Returns:
         Dict containing pattern data and metadata
@@ -271,12 +273,22 @@ def array_pattern_2d(
 
         # Include mutual coupling if requested
         if include_coupling:
-            Z = mutual_coupling_matrix(pos, wavelength)
+            Z = mutual_coupling_matrix(pos, wavelength, coupling_strength)
             # Solve for actual currents: Z * I = V (with V = weights)
             try:
+                condition_number = np.linalg.cond(Z)
+            except np.linalg.LinAlgError as exc:
+                raise np.linalg.LinAlgError("Mutual-coupling matrix could not be evaluated") from exc
+            if not np.isfinite(condition_number) or condition_number > 1e12:
+                raise np.linalg.LinAlgError(
+                    "Mutual-coupling matrix is singular or ill-conditioned; cannot compute array currents"
+                )
+            try:
                 currents = np.linalg.solve(Z, weights)
-            except np.linalg.LinAlgError:
-                currents = weights  # Fallback to no coupling
+            except np.linalg.LinAlgError as exc:
+                raise np.linalg.LinAlgError(
+                    f"Array current solve failed at wavelength {wavelength} μm"
+                ) from exc
         else:
             currents = weights
 

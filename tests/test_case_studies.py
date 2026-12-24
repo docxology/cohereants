@@ -205,30 +205,49 @@ class TestEnvironmentalChannel:
     def test_atmospheric_transmission_detailed(self):
         """Test detailed atmospheric transmission."""
         wl = np.linspace(2.0, 25.0, 10)
-        trans = atmospheric_transmission_detailed(wl, 1000.0, 0.5, 293.0)
+        trans = atmospheric_transmission_detailed(wl, 0.5, 293.0, 1000.0)
         assert trans.shape == (10,)
+        assert np.all(np.isfinite(trans))
+        assert np.all((trans >= 0.0) & (trans <= 1.0))
+
+        assert atmospheric_transmission_detailed(np.array([10.0]), 0.5, 298.0, 1.0).shape == (1,)
+        assert atmospheric_transmission_detailed(
+            np.array([10.0]), np.array([0.2, 0.5]), 298.0, 1.0
+        ).shape == (2, 1)
+        assert atmospheric_transmission_detailed(
+            np.array([3.0, 10.0]), np.array([0.2, 0.5]), 298.0, 1.0
+        ).shape == (2, 2)
 
     def test_molecular_absorption_cross_section(self):
         """Test molecular absorption cross section."""
         wl = np.linspace(2.0, 25.0, 5)
-        abs_cs = molecular_absorption_cross_section(wl, 'H2O', 0.01)
-        assert abs_cs.shape == (5,)
+        for molecule in ("H2O", "CO2", "CH4"):
+            abs_cs = molecular_absorption_cross_section(wl, molecule, 298.0)
+            assert abs_cs.shape == (5,)
+            assert np.all(np.isfinite(abs_cs))
+        with pytest.raises(ValueError, match="H2O"):
+            molecular_absorption_cross_section(wl, "not-a-molecule")
 
     def test_rayleigh_scattering_coefficient(self):
         """Test Rayleigh scattering coefficient."""
         wl = np.linspace(2.0, 25.0, 5)
         rayleigh = rayleigh_scattering_coefficient(wl, 101325.0, 293.0)
         assert rayleigh.shape == (5,)
+        assert np.all(rayleigh > 0.0)
+        visible_rayleigh = rayleigh_scattering_coefficient(np.array([0.55]), 101325.0, 298.0)[0]
+        assert 5e-6 < visible_rayleigh < 5e-5
 
     def test_atmospheric_transmission_comprehensive(self):
         """Test comprehensive atmospheric transmission."""
         trans = atmospheric_transmission_comprehensive(
             wavelengths_um=np.array([10.0]),
-            path_length_m=1000.0,
+            path_length_m=100.0,
             humidity_percent=50.0,
             temperature_k=293.0
         )
         assert 'alpha_total' in trans
+        assert 0.0 < trans["transmission_total"][0] < 1.0
+        assert trans["transmission_total"][0] > 0.5
 
     def test_channel_capacity_analysis(self):
         """Test channel capacity analysis."""
@@ -385,11 +404,33 @@ class TestPlasmonicGeometry:
         with pytest.raises(ValueError):
             coupled_dipoles_near_field(np.array([1, 2, 3]), 10.0, 5.0, 1+0j)
 
+    def test_coupled_dipoles_singular_solve_raises(self):
+        """A singular dipole interaction matrix is reported rather than hidden."""
+        positions = np.zeros((2, 3))
+        with pytest.raises(np.linalg.LinAlgError, match="singular"):
+            coupled_dipoles_near_field(
+                positions,
+                radius_nm=20.0,
+                wavelength_um=10.0,
+                epsilon_particle=1.0 + 0.1j,
+            )
+
     def test_optimize_plasmonic_geometry(self):
         """Test plasmonic geometry optimization."""
         opt = optimize_plasmonic_geometry(target_wavelength_um=3.0)
         assert 'optimal_size_nm' in opt
         assert 'max_enhancement' in opt
+
+    @pytest.mark.parametrize("geometry_type", ["cylinder", "ellipsoid"])
+    def test_optimize_plasmonic_geometry_unsupported(self, geometry_type):
+        """Unsupported geometry types raise instead of returning placeholders."""
+        with pytest.raises(NotImplementedError):
+            optimize_plasmonic_geometry(10.0, geometry_type=geometry_type)
+
+    def test_optimize_plasmonic_geometry_unknown_type(self):
+        """Unknown geometry names raise a clear validation error."""
+        with pytest.raises(ValueError, match="sphere"):
+            optimize_plasmonic_geometry(10.0, geometry_type="prism")
 
     def test_optimize_plasmonic_geometry_unknown_material(self):
         """Test optimization with unknown material."""
@@ -728,6 +769,40 @@ def test_generate_spike_trains_1d_input_is_promoted():
     assert spike_data["spike_trains"].shape == (1, 200)
 
 
+def test_generate_spike_trains_does_not_mutate_global_rng():
+    np.random.seed(7)
+    expected_first = np.random.rand()
+    expected_second = np.random.rand()
+
+    np.random.seed(7)
+    generate_spike_trains(np.ones(8), dt=0.02, baseline_rate=100.0, max_rate=100.0, seed=1)
+    actual_first = np.random.rand()
+    actual_second = np.random.rand()
+
+    assert actual_first == expected_first
+    assert actual_second == expected_second
+
+
+def test_generate_spike_trains_equal_seeds_are_reproducible():
+    stimuli = np.linspace(0.0, 1.0, 20)
+    first = generate_spike_trains(stimuli, dt=1e-3, seed=12)
+    second = generate_spike_trains(stimuli, dt=1e-3, seed=12)
+    assert np.array_equal(first["spike_trains"], second["spike_trains"])
+    assert np.array_equal(first["rate_profiles"], second["rate_profiles"])
+
+
+def test_generate_spike_trains_probability_saturation_and_validation():
+    saturated = generate_spike_trains(
+        np.ones(8), dt=0.02, baseline_rate=100.0, max_rate=100.0, seed=2
+    )
+    assert np.all(saturated["spike_trains"] == 1)
+
+    with pytest.raises(ValueError, match="dt"):
+        generate_spike_trains(np.ones(8), dt=0.0)
+    with pytest.raises(ValueError, match="non-negative"):
+        generate_spike_trains(np.ones(8), baseline_rate=-1.0)
+
+
 def test_adaptive_dynamics_full_analysis_chain():
     stimuli = _multi_trial_stimulus()
     spike_data = generate_spike_trains(
@@ -923,6 +998,9 @@ def test_vertex_component_analysis_happy_path_and_validation():
 
     with pytest.raises(ValueError):
         api.vertex_component_analysis(spectra, n_components=10)
+
+    with pytest.raises(np.linalg.LinAlgError, match="rank-deficient"):
+        api.vertex_component_analysis(np.ones((8, 4)), n_components=2)
 
 
 def test_independent_component_analysis_spectra_happy_path_and_validation():

@@ -21,15 +21,15 @@ Set `cohereants_checkout` and `template_checkout` to absolute paths. Check out
 [Template revision `0a2dd6844e1ddef14d208b21c2bdacb4f2940d4f`](https://github.com/docxology/template/tree/0a2dd6844e1ddef14d208b21c2bdacb4f2940d4f).
 Use Pandoc 3.14 with pandoc-crossref built for Pandoc 3.14, XeLaTeX, and BibTeX.
 See the [Template prerequisites](https://github.com/docxology/template/blob/0a2dd6844e1ddef14d208b21c2bdacb4f2940d4f/docs/RUN_GUIDE.md).
-Use the CohereAnts lock for project tests and hydration. The project declares Python 3.11 or later.
-The locked install and manuscript checks were verified on CPython 3.14 and 3.15 on Linux x86-64.
-The example uses Python 3.15 for hydration. Use a separate Python 3.14 environment for the pinned Template renderer.
+Use the CohereAnts lock for project tests and hydration. The project declares Python 3.11 or later and uses CPython 3.13 as its verified
+development environment. The locked install and manuscript hydration use Python 3.13.
+Use a separate Python 3.14 environment for the pinned Template renderer.
 
 ```bash
 cd "$cohereants_checkout"
-uv sync --locked --python 3.15 --extra dev
+uv sync --locked --python 3.13 --extra dev
 TEMPLATE_ROOT="$template_checkout" MPLBACKEND=Agg \
-  uv run --no-sync --python 3.15 python scripts/z_generate_manuscript_variables.py
+  uv run --no-sync --python 3.13 python scripts/z_generate_manuscript_variables.py
 ```
 
 ## Build and check both formats

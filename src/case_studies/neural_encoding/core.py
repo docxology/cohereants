@@ -70,9 +70,18 @@ def generate_spike_trains(
         seed: Random seed for reproducibility
 
     Returns:
-        Dictionary with spike times, spike trains, and rate profiles
+        Dictionary with spike times, spike trains, and rate profiles.
+
+    Raises:
+        ValueError: If ``dt`` is non-positive, configured rates are negative,
+            or a generated firing rate is negative or non-finite.
     """
-    np.random.seed(seed)
+    if dt <= 0:
+        raise ValueError("dt must be positive")
+    if baseline_rate < 0 or max_rate < 0:
+        raise ValueError("baseline_rate and max_rate must be non-negative")
+
+    rng = np.random.default_rng(seed)
     stimuli = np.asarray(stimuli)
 
     if stimuli.ndim == 1:
@@ -112,11 +121,15 @@ def generate_spike_trains(
             phasic = 50.0 * np.maximum(0, diff_stim) * np.exp(-time_axis * 20)
             rate = rate + phasic
 
+        if np.any(~np.isfinite(rate)) or np.any(rate < 0):
+            raise ValueError("generated firing rates must be finite and non-negative")
+
         rate_profiles.append(rate)
 
-        # Generate spikes using inhomogeneous Poisson process
-        spike_probs = rate * dt
-        spike_train = np.random.rand(n_time) < spike_probs
+        # Generate spikes using a single-bin Bernoulli approximation. Very large
+        # rates saturate a bin at probability one rather than exceeding [0, 1].
+        spike_probs = np.clip(rate * dt, 0.0, 1.0)
+        spike_train = rng.random(n_time) < spike_probs
         spike_times = time_axis[spike_train]
 
         spike_trains.append(spike_train.astype(int))

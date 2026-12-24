@@ -664,22 +664,22 @@ def test_array_gain_zero_mean_nonzero_peak_returns_inf():
     assert array_gain(np.array([1.0, -1.0])) == np.inf
 
 
-def test_array_pattern_2d_singular_coupling_falls_back_to_weights():
-    """Ill-conditioned coupling matrix triggers the LinAlgError fallback branch."""
+def test_array_pattern_2d_singular_coupling_raises():
+    """Singular coupling matrices must not silently fall back to weights."""
     wavelengths = np.array([10.0])
-    positions = np.array([[0.0, 0.0], [1e-6, 0.0]])
+    positions = np.array([[0.0, 0.0], [0.0, 0.0]])
     weights = np.array([1.0 + 0j, 1.0 + 0j])
-    result = array_pattern_2d(
-        wavelengths,
-        positions,
-        weights,
-        theta_range_deg=(0, 0),
-        phi_range_deg=(0, 0),
-        resolution_deg=1.0,
-        include_coupling=True,
-    )
-    assert result["patterns"].shape == (1, 1, 1)
-    assert np.isfinite(result["gain_db"][0])
+    with pytest.raises(np.linalg.LinAlgError, match="singular"):
+        array_pattern_2d(
+            wavelengths,
+            positions,
+            weights,
+            theta_range_deg=(0, 0),
+            phi_range_deg=(0, 0),
+            resolution_deg=1.0,
+            include_coupling=True,
+            coupling_strength=1.0,
+        )
 
 
 def test_frequency_response_default_positions_single_element():

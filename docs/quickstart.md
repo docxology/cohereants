@@ -1,10 +1,10 @@
 # Quick start
 
 Create a locked environment in a disposable CohereAnts checkout. The figure tests
-write to `output/` in that checkout. The repository selects Python 3.15 by default.
-The instructions below select Python 3.13, which has wheels for the locked numerical
-dependencies on common platforms. Pass the same version to `uv sync` and `uv run`
-so both commands request one interpreter.
+write to `output/` in that checkout. The repository selects Python 3.13 by default,
+which has wheels for the locked numerical dependencies on common platforms. The
+package supports Python 3.11 and later; 3.13 is the verified development environment.
+Pass the same version to `uv sync` and `uv run` so both commands request one interpreter.
 
 ```bash
 uv sync --locked --python 3.13 --extra dev

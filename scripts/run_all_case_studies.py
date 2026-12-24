@@ -36,10 +36,18 @@ def main() -> int:
     with ProcessPoolExecutor(max_workers=min(4, len(script_paths))) as pool:
         futures = {pool.submit(_run_script, path): path.name for path in script_paths}
         for future in as_completed(futures):
-            name, duration, stdout, code = future.result()
+            try:
+                name, duration, stdout, code = future.result()
+            except Exception as exc:
+                name = futures[future]
+                duration = 0.0
+                stdout = f"{type(exc).__name__}: {exc}"
+                code = 1
             results[name] = (duration, stdout, code)
             status = "Success" if code == 0 else "Failed"
             print(f"{status}: {name} ({duration:.2f}s)")
+            if code != 0 and stdout:
+                print(f"  Diagnostic: {stdout.strip()}")
 
     failed = [name for name in SCRIPTS if results.get(name, (0, "", 1))[2] != 0]
     total_duration = time.time() - total_start

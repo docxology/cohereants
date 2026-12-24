@@ -172,6 +172,10 @@ def vertex_component_analysis(spectra: np.ndarray, n_components: int) -> Dict[st
 
     # Extract endmember spectra
     endmembers = X[endmember_indices, :]
+    if np.linalg.matrix_rank(endmembers) < n_components:
+        raise np.linalg.LinAlgError(
+            "Endmember spectra are rank-deficient; the abundance solve is singular"
+        )
 
     # Compute abundances using least squares
     abundances = np.zeros((n_samples, n_components))
@@ -185,9 +189,10 @@ def vertex_component_analysis(spectra: np.ndarray, n_components: int) -> Dict[st
             result = np.linalg.lstsq(A, b, rcond=None)
             abundances[i, :] = np.clip(result[0], 0, None)
             abundances[i, :] /= np.sum(abundances[i, :]) + 1e-12
-        except np.linalg.LinAlgError:
-            # Fallback: uniform mixing
-            abundances[i, :] = 1.0 / n_components
+        except np.linalg.LinAlgError as exc:
+            raise np.linalg.LinAlgError(
+                f"Spectral abundance solve failed for sample {i}"
+            ) from exc
 
     return {
         "endmembers": endmembers,
