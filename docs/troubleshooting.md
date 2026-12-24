@@ -1,9 +1,9 @@
 # Troubleshooting local verification
 
-- **Dependency build fails.** Use the explicit `--python 3.13` in the
+- **Dependency build fails.** Use the repository's default Python 3.13 policy in the
   [quick start](quickstart.md) for the native test suite. The
-  [render guide](rendering_pipeline.md) specifies separate Python 3.15 and
-  Python 3.14 environments for hydration and Template.
+  [render guide](rendering_pipeline.md) uses a separate Python 3.14 environment for the
+  pinned Template renderer.
 - **Hydration cannot import `infrastructure`.** Set `TEMPLATE_ROOT` to the pinned
   Template checkout before running the project script.
 - **An input array is missing.** Restore the corresponding tracked artifact from

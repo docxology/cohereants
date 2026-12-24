@@ -27,7 +27,8 @@ def atmospheric_transmission_detailed(
         path_m: Path length (m)
 
     Returns:
-        Transmission array in [0,1], shape (W,)
+        Transmission array in [0,1] with shape
+        broadcast(humidity, temperature_k, path_m) + (W,).
     """
     wl = np.asarray(wavelengths_um, dtype=float)
     if wl.ndim != 1 or np.any(wl <= 0):
@@ -48,12 +49,11 @@ def atmospheric_transmission_detailed(
     temp_factor = 1.0 - 1e-3 * np.abs(300.0 - temperature_k)
     temp_factor = np.clip(temp_factor, 0.9, 1.05)
 
-    # Broadcast factors with wavelength dimension at the end
-    # result shape: broadcast(humidity, temperature_k, path_m) + (W,)
-    factors = (penalty * temp_factor)[..., None]
-    trans = np.clip(factors * base[None, :], 0.0, 1.0)
-    # If all inputs were scalars and W==1, return shape (1,) for consistency
-    return trans.squeeze() if trans.shape[-1] != 1 else trans[..., 0]
+    # Broadcast environmental factors, preserving the wavelength axis.
+    environment_factor = penalty * temp_factor
+    if np.ndim(environment_factor) == 0:
+        return np.clip(environment_factor * base, 0.0, 1.0)
+    return np.clip(environment_factor[..., None] * base[None, :], 0.0, 1.0)
 
 
 def molecular_absorption_cross_section(
@@ -64,7 +64,7 @@ def molecular_absorption_cross_section(
 
     Args:
         wavelengths_um: Wavelengths in micrometers
-        molecule: Molecule type ('H2O', 'CO2', 'O2', 'N2', 'CH4')
+        molecule: Molecule type ('H2O', 'CO2', 'CH4')
         temperature_k: Temperature in Kelvin
         pressure_pa: Pressure in Pascals
 
@@ -89,7 +89,8 @@ def molecular_absorption_cross_section(
     }
 
     if molecule not in absorption_params:
-        return np.zeros_like(wavelengths)
+        supported = ", ".join(sorted(absorption_params))
+        raise ValueError(f"Unsupported molecule {molecule!r}; supported molecules: {supported}")
 
     params = absorption_params[molecule]
     cross_section = np.zeros_like(wavelengths)
@@ -141,11 +142,12 @@ def rayleigh_scattering_coefficient(
     k_B = 1.380649e-23
     N = pressure_pa / (k_B * temperature_k)  # molecules/m³
 
-    # Scattering coefficient
+    # Rayleigh scattering coefficient from the Lorentz-Lorenz refractivity ratio.
+    refractivity_ratio = (n_minus_1 * (2.0 + n_minus_1)) / (n_minus_1**2 + 2.0 * n_minus_1 + 3.0)
     lambda_m = wavelengths * 1e-6  # Convert μm to m
-    scattering_coeff = (8 * np.pi**3 / 3) * (n_minus_1**2) / (N * lambda_m**4) * N
+    scattering_coeff = 24.0 * np.pi**3 * refractivity_ratio**2 / (N * lambda_m**4)
 
-    return scattering_coeff * 1e6  # Convert m⁻¹ to μm⁻¹ for consistency
+    return scattering_coeff
 
 
 def atmospheric_transmission_comprehensive(

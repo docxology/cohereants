@@ -175,13 +175,21 @@ def coupled_dipoles_near_field(
                     G[i, j] = alpha_0 * (np.exp(1j * k * r) / r**3) * (1 - 1j * k * r)
 
     # Solve for induced dipole moments: (I - G) * p = alpha_0 * E_0
+    I_minus_G = np.eye(n_particles) - G
     try:
-        I_minus_G = np.eye(n_particles) - G
-        E_incident = np.ones(n_particles) * incident_field_strength
+        condition_number = np.linalg.cond(I_minus_G)
+    except np.linalg.LinAlgError as exc:
+        raise np.linalg.LinAlgError("Coupled-dipole matrix could not be evaluated") from exc
+    if not np.isfinite(condition_number) or condition_number > 1e12:
+        raise np.linalg.LinAlgError(
+            "Coupled-dipole system is singular or ill-conditioned; cannot compute induced dipoles"
+        )
+
+    E_incident = np.ones(n_particles) * incident_field_strength
+    try:
         dipole_moments = np.linalg.solve(I_minus_G, alpha_0 * E_incident)
-    except np.linalg.LinAlgError:
-        # Fallback to individual particles if coupling matrix is singular
-        dipole_moments = alpha_0 * E_incident
+    except np.linalg.LinAlgError as exc:
+        raise np.linalg.LinAlgError("Coupled-dipole solve failed for the provided positions") from exc
 
     # Enhancement factors
     individual_enhancement = np.abs(alpha_0 * incident_field_strength) ** 2
@@ -216,14 +224,26 @@ def optimize_plasmonic_geometry(
 
     Args:
         target_wavelength_um: Target wavelength for optimization
-        geometry_type: 'sphere', 'cylinder', or 'ellipsoid'
+        geometry_type: Only 'sphere' is implemented. 'cylinder' and 'ellipsoid'
+            raise NotImplementedError because no physical model is available.
         material: Material type ('gold', 'silver', 'aluminum')
         medium_permittivity: Permittivity of surrounding medium
         size_range_nm: Size optimization range in nanometers
 
     Returns:
         Optimized geometry parameters and performance metrics
+
+    Raises:
+        ValueError: If the material or geometry name is unknown.
+        NotImplementedError: For cylinder and ellipsoid geometries.
     """
+    if geometry_type in {"cylinder", "ellipsoid"}:
+        raise NotImplementedError(
+            f"geometry_type={geometry_type!r} is not implemented; only 'sphere' is supported"
+        )
+    if geometry_type != "sphere":
+        raise ValueError(f"Unknown geometry_type {geometry_type!r}; supported geometry: 'sphere'")
+
     # Material parameters (simplified)
     material_params = {
         "gold": {"plasma_wl": 0.138, "collision_time": 27.0},
@@ -241,14 +261,10 @@ def optimize_plasmonic_geometry(
 
     def objective(size_nm):
         """Objective function to maximize field enhancement."""
-        if geometry_type == "sphere":
-            result = mie_scattering_sphere(
-                np.array([target_wavelength_um]), size_nm, epsilon_particle, medium_permittivity
-            )
-            return -result["field_enhancement"][0]  # Negative for minimization
-        else:
-            # Simplified for other geometries
-            return -(size_nm / 50.0)  # Placeholder
+        result = mie_scattering_sphere(
+            np.array([target_wavelength_um]), size_nm, epsilon_particle, medium_permittivity
+        )
+        return -result["field_enhancement"][0]  # Negative for minimization
 
     # Optimize size
     optimization_result = minimize_scalar(objective, bounds=size_range_nm, method="bounded")
@@ -257,13 +273,10 @@ def optimize_plasmonic_geometry(
     max_enhancement = -optimization_result.fun
 
     # Calculate properties at optimal size
-    if geometry_type == "sphere":
-        optimal_properties = mie_scattering_sphere(
-            np.array([target_wavelength_um]), optimal_size, epsilon_particle, medium_permittivity
-        )
-        resonance_quality = optimal_properties["quality_factor"][0]
-    else:
-        resonance_quality = 10.0  # Placeholder
+    optimal_properties = mie_scattering_sphere(
+        np.array([target_wavelength_um]), optimal_size, epsilon_particle, medium_permittivity
+    )
+    resonance_quality = optimal_properties["quality_factor"][0]
 
     return {
         "optimal_size_nm": optimal_size,
