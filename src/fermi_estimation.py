@@ -14,10 +14,6 @@ quantitative grounding for empirical studies.
 
 import numpy as np
 from typing import Dict, Tuple, Optional
-import warnings
-
-# Suppress warnings for cleaner output
-warnings.filterwarnings("ignore")
 
 
 class FermiEstimator:

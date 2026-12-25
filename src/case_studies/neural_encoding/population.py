@@ -12,6 +12,25 @@ import numpy as np
 
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+
+def _held_out_lda_accuracy(features: np.ndarray, labels: np.ndarray) -> Tuple[float, float, int, str]:
+    """Evaluate LDA accuracy with stratified held-out cross-validation."""
+    unique_labels, counts = np.unique(labels, return_counts=True)
+    if len(unique_labels) <= 1:
+        return 0.0, 0.0, 0, "not_applicable_single_class"
+    n_splits = min(5, int(np.min(counts)))
+    if n_splits < 2:
+        return 0.0, 0.0, 0, "insufficient_trials_per_class"
+
+    splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=0)
+    model = make_pipeline(StandardScaler(), LinearDiscriminantAnalysis())
+    scores = cross_val_score(model, features, labels, cv=splitter)
+    protocol = f"stratified_{n_splits}_fold_cross_validation"
+    return float(np.mean(scores)), float(np.std(scores)), n_splits, protocol
 
 
 def population_coding_analysis(
@@ -25,7 +44,8 @@ def population_coding_analysis(
         stimulus_labels: Array of stimulus class labels for each trial
 
     Returns:
-        Dictionary with PCA results, discriminability, etc.
+        Dictionary with PCA results, held-out LDA accuracy, and evaluation
+        protocol metadata.
     """
     population_responses = np.asarray(population_responses)
     stimulus_labels = np.asarray(stimulus_labels)
@@ -40,14 +60,16 @@ def population_coding_analysis(
     pca_scores = pca.fit_transform(responses_flat.T)
     explained_variance = pca.explained_variance_ratio_
 
-    # Linear Discriminant Analysis
+    # Linear Discriminant Analysis: fit for projection, evaluate with CV.
     if len(np.unique(stimulus_labels)) > 1:
         lda = LinearDiscriminantAnalysis()
         lda_scores = lda.fit_transform(responses_flat.T, stimulus_labels)
-        lda_score = float(lda.score(responses_flat.T, stimulus_labels))
+        lda_score, lda_score_std, lda_folds, lda_protocol = _held_out_lda_accuracy(
+            responses_flat.T, stimulus_labels
+        )
     else:
         lda_scores = np.zeros((n_trials, 1))
-        lda_score = 0.0
+        lda_score, lda_score_std, lda_folds, lda_protocol = 0.0, 0.0, 0, "not_applicable_single_class"
 
     # Population vector analysis
     pop_vector_angles = []
@@ -98,6 +120,9 @@ def population_coding_analysis(
         "cumulative_variance": np.cumsum(explained_variance),
         "lda_scores": lda_scores,
         "classification_accuracy": lda_score,
+        "classification_accuracy_std": lda_score_std,
+        "classification_folds": lda_folds,
+        "classification_protocol": lda_protocol,
         "population_vector_angles": pop_vector_angles,
         "cross_correlations": cross_correlations,
         "mean_correlation": mean_correlation,
@@ -185,7 +210,8 @@ def odor_discrimination_analysis(
         dt: Time step in seconds
 
     Returns:
-        Dictionary with discrimination performance metrics
+        Dictionary with held-out discrimination performance metrics and
+        evaluation protocol metadata for each time window.
     """
     population_responses = np.asarray(population_responses)
     odor_identities = np.asarray(odor_identities)
@@ -225,14 +251,18 @@ def odor_discrimination_analysis(
 
                     discriminability_matrix[i, j] = d_prime
 
-        # Classification analysis using LDA
+        # Held-out classification analysis using LDA.
         if n_odors > 1:
-            lda = LinearDiscriminantAnalysis()
-            classification_accuracy = lda.fit(mean_responses.T, odor_identities).score(
-                mean_responses.T, odor_identities
+            classification_accuracy, classification_accuracy_std, classification_folds, classification_protocol = (
+                _held_out_lda_accuracy(mean_responses.T, odor_identities)
             )
         else:
-            classification_accuracy = 0.0
+            classification_accuracy, classification_accuracy_std, classification_folds, classification_protocol = (
+                0.0,
+                0.0,
+                0,
+                "not_applicable_single_odor",
+            )
 
         results[f"window_{window_idx}"] = {
             "time_start": t_start,
@@ -240,6 +270,9 @@ def odor_discrimination_analysis(
             "discriminability_matrix": discriminability_matrix,
             "mean_discriminability": float(np.mean(discriminability_matrix[discriminability_matrix != 0])),
             "classification_accuracy": float(classification_accuracy),
+            "classification_accuracy_std": float(classification_accuracy_std),
+            "classification_folds": classification_folds,
+            "classification_protocol": classification_protocol,
         }
 
     return results

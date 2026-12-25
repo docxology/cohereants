@@ -76,15 +76,18 @@ def compute_neural_encoding_analysis(seed: int = 42) -> NeuralEncodingAnalysis:
         population_responses.append(spike_data["rate_profiles"])
 
     population_responses_arr = np.array(population_responses)
+    population_spike_trains_arr = np.array(
+        [spike_data["spike_trains"] for spike_data in population_spike_data]
+    )
     spike_stats = analyze_spike_train_statistics(population_spike_data[0])
     stimulus_times = np.array([0.5, 1.0, 1.5])
     temporal_results = temporal_coding_analysis(population_spike_data[0], stimulus_times)
-    pop_results = population_coding_analysis(population_responses_arr, stimulus_labels_arr)
+    pop_results = population_coding_analysis(population_spike_trains_arr, stimulus_labels_arr)
     mean_rates = np.mean(population_responses_arr[0], axis=1)
     mi_results = mutual_information_analysis(mean_rates, stimulus_labels_arr)
     time_windows = [(0.1, 0.3), (0.3, 0.8), (0.8, 1.5), (1.5, 2.0)]
     discrimination_results = odor_discrimination_analysis(
-        population_responses_arr, stimulus_labels_arr, time_windows, dt
+        population_spike_trains_arr, stimulus_labels_arr, time_windows, dt
     )
     adaptation_results = adaptation_dynamics_analysis(population_spike_data[0], stimulus_duration=1.0)
 

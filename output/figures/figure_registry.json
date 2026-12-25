@@ -13,7 +13,7 @@
     "path": "output/figures/active_inference_trajectory.png"
   },
   "fig:app_detection_limits": {
-    "caption": "Detection limits analysis: best ROC AUC 0.819, minimum detectable SNR 15.0 dB, maximum range 0.0 km. Generation method: ROC/SNR operating points from src.case_studies.detection_limits. Registry metadata records the generation method, source artifact, and claim boundary for validation. Claim boundary: Bounds sensor feasibility and model assumptions; does not establish biological IR olfaction. Registry metadata records the generation method, source artifact, and claim boundary for validation.",
+    "caption": "Detection limits analysis: best ROC AUC 1.000, minimum detectable SNR 6.4 dB, maximum range 0.0 km. Generation method: ROC/SNR operating points from src.case_studies.detection_limits. Registry metadata records the generation method, source artifact, and claim boundary for validation. Claim boundary: Bounds sensor feasibility and model assumptions; does not establish biological IR olfaction. Registry metadata records the generation method, source artifact, and claim boundary for validation.",
     "filename": "detection_limits_comprehensive_analysis.png",
     "label": "fig:app_detection_limits",
     "metadata": {
@@ -39,7 +39,7 @@
     "path": "output/figures/environmental_channel_comprehensive_analysis.png"
   },
   "fig:app_neural_encoding_full": {
-    "caption": "Neural encoding analysis: classification accuracy 100.0%, mutual information 2.00 bits, temporal precision 18.4, and mean adaptation index 0.71. Generation method: Information-rate model from neural_encoding case study. Registry metadata records the generation method, source artifact, and claim boundary for validation. Claim boundary: Model output only; does not establish biological IR olfaction. Registry metadata records the generation method, source artifact, and claim boundary for validation.",
+    "caption": "Neural encoding analysis: held-out classification accuracy 75.0%, mutual information 2.00 bits, temporal precision 16.5, and mean adaptation index 0.71. Generation method: Information-rate model from neural_encoding case study. Registry metadata records the generation method, source artifact, and claim boundary for validation. Claim boundary: Model output only; does not establish biological IR olfaction. Registry metadata records the generation method, source artifact, and claim boundary for validation.",
     "filename": "neural_encoding_comprehensive_analysis.png",
     "label": "fig:app_neural_encoding_full",
     "metadata": {

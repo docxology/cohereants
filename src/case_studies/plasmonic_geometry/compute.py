@@ -24,7 +24,7 @@ def compute_plasmonic_geometry_analysis(seed: int = 42) -> PlasmonicGeometryAnal
     gold_epsilon = drude_model_permittivity(wavelengths_um, 0.138, 27.0)
     silver_epsilon = drude_model_permittivity(wavelengths_um, 0.137, 17.0)
 
-    positions_nm = np.array([[0, 0, 0], [30, 0, 0], [15, 26, 0]])
+    positions_nm = np.array([[0, 0, 0], [5000, 0, 0], [2500, 4330, 0]])
     gold_eps_at_10um = drude_model_permittivity(np.array([10.0]), 0.138, 27.0)[0]
     coupling_analysis = coupled_dipoles_near_field(positions_nm, 25.0, 10.0, gold_eps_at_10um, 2.25)
 
