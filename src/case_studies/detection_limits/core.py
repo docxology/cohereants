@@ -46,6 +46,10 @@ def roc_analysis(
     """
     Receiver Operating Characteristic (ROC) analysis for signal detection.
 
+    Treats the inputs as power-domain values and uses the additive Gaussian model
+    ``H0 ~ N(0, sqrt(noise_power_w))`` and
+    ``H1 ~ N(signal_power_w, sqrt(noise_power_w))``.
+
     Args:
         signal_power_w: Signal power in Watts
         noise_power_w: Noise power in Watts
@@ -55,12 +59,12 @@ def roc_analysis(
     Returns:
         Dict with ROC curve data, AUC, and optimal operating points
     """
-    signal_std = np.sqrt(signal_power_w)
     noise_std = np.sqrt(noise_power_w)
 
-    # Signal + noise distribution (H1: signal present)
-    signal_plus_noise_mean = signal_std
-    signal_plus_noise_std = np.sqrt(signal_power_w + noise_power_w)
+    # Signal + noise distribution (H1: signal present). The noise variance is
+    # unchanged by adding the deterministic signal.
+    signal_plus_noise_mean = float(signal_power_w)
+    signal_plus_noise_std = noise_std
 
     # Noise only distribution (H0: signal absent)
     noise_only_mean = 0.0
@@ -133,13 +137,18 @@ def detection_performance_vs_snr(
     """
     Analyze detection performance vs signal-to-noise ratio.
 
+    Uses the same power-domain additive Gaussian model as ``roc_analysis``:
+    unit noise power and ``H1 ~ N(signal_power, 1)``.
+
     Args:
         snr_db_range: SNR range in dB
         pfa_target: Target false alarm probability
         integration_time_s: Integration time in seconds
 
     Returns:
-        Detection performance metrics vs SNR
+        Detection performance metrics vs SNR. ``mds_snr_db`` is linearly
+        interpolated where the detection probability crosses 0.9, or NaN when
+        the crossing lies outside the supplied SNR range.
     """
     snr_db = np.asarray(snr_db_range, dtype=float)
     snr_linear = 10 ** (snr_db / 10.0)
@@ -158,23 +167,32 @@ def detection_performance_vs_snr(
         threshold = noise_std * norm.ppf(1 - pfa_target)
         threshold_values.append(threshold)
 
-        # Calculate PD at this threshold
-        signal_plus_noise_mean = np.sqrt(signal_power)
-        signal_plus_noise_std = np.sqrt(signal_power + noise_power)
+        # Calculate PD at this threshold with unchanged noise variance
+        signal_plus_noise_mean = signal_power
+        signal_plus_noise_std = noise_std
         pd = 1 - norm.cdf(threshold, signal_plus_noise_mean, signal_plus_noise_std)
         pd_values.append(pd)
 
     pd_values = np.array(pd_values)
     threshold_values = np.array(threshold_values)
 
-    # Calculate minimum detectable signal (MDS) for 90% detection probability
+    # Interpolate the minimum detectable SNR where PD crosses the 90% target.
     pd_target = 0.9
-    mds_snr_db = []
-    for i, pd in enumerate(pd_values):
-        if pd >= pd_target:
-            mds_snr_db.append(snr_db[i])
-            break
-    mds_snr_db = mds_snr_db[0] if mds_snr_db else snr_db[-1]
+    crossings = np.flatnonzero(pd_values >= pd_target)
+    if len(crossings) == 0:
+        mds_snr_db = float("nan")
+    elif crossings[0] == 0:
+        mds_snr_db = float(snr_db[0])
+    else:
+        upper_idx = int(crossings[0])
+        lower_idx = upper_idx - 1
+        mds_snr_db = float(
+            np.interp(
+                pd_target,
+                [pd_values[lower_idx], pd_values[upper_idx]],
+                [snr_db[lower_idx], snr_db[upper_idx]],
+            )
+        )
 
     # Calculate processing gain due to integration
     processing_gain_db = 10 * np.log10(integration_time_s)

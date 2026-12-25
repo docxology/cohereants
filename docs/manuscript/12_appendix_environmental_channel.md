@@ -2,7 +2,7 @@
 
 ## Objective
 
-Comprehensive atmospheric channel modeling benchmarked against atmospheric spectroscopy concepts: molecular absorption (H\textsubscript{2}O, CO\textsubscript{2}, CH\textsubscript{4}, O\textsubscript{3}), Rayleigh scattering, aerosol effects, channel-capacity mapping with 8-14 $\mu\mathrm{m}$ window emphasis, wavelength optimization over selected ranges, and environmental sensitivity analysis for candidate IR communication scenarios [@gordon2022hitran].
+Comprehensive atmospheric channel modeling benchmarked against atmospheric spectroscopy concepts: molecular absorption (H\textsubscript{2}O, CO\textsubscript{2}, CH\textsubscript{4}), Rayleigh scattering, aerosol effects, channel-capacity mapping with 8-14 $\mu\mathrm{m}$ window emphasis, wavelength optimization over selected ranges, and environmental sensitivity analysis for candidate IR communication scenarios [@gordon2022hitran].
 
 ## Interpretation
 

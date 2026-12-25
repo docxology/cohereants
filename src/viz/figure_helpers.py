@@ -154,7 +154,7 @@ APPENDIX_CAPTION_TEMPLATES: dict[str, str] = {
         "minimum detectable SNR {mds_snr_db:.1f} dB, maximum range {max_range_km:.1f} km."
     ),
     "fig:app_neural_encoding_full": (
-        "Neural encoding analysis: classification accuracy {classification_accuracy:.1%}, "
+        "Neural encoding analysis: held-out classification accuracy {classification_accuracy:.1%}, "
         "mutual information {mutual_information_bits:.2f} bits, temporal precision "
         "{temporal_precision:.1f}, and mean adaptation index {mean_adaptation_index:.2f}."
     ),

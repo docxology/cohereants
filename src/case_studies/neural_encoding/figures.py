@@ -130,8 +130,8 @@ def render_comprehensive_figure(analysis: Dict[str, object]) -> tuple[object, Di
         accuracies = [w["classification_accuracy"] for w in discrimination_results.values()]
         ax9.plot(window_centers, accuracies, "o-", linewidth=2, markersize=8)
         ax9.set_xlabel("Time Window Center (s)")
-        ax9.set_ylabel("Classification Accuracy")
-        ax9.set_title("Temporal Discrimination")
+        ax9.set_ylabel("Held-Out Classification Accuracy")
+        ax9.set_title("Temporal Discrimination (Held-Out)")
         ax9.grid(True, alpha=0.3)
 
         ax10 = plt.subplot(4, 5, 10)
@@ -158,8 +158,8 @@ def render_comprehensive_figure(analysis: Dict[str, object]) -> tuple[object, Di
         Temporal Precision: {temporal_results['temporal_precision']:.1f}
         Vector Strength: {temporal_results['vector_strength']:.3f}
 
-        Classification: {pop_results['classification_accuracy']:.1%}
-        Best Discrimination: {best_discrimination:.1%}
+        Held-Out Classification: {pop_results['classification_accuracy']:.1%}
+        Best Held-Out Discrimination: {best_discrimination:.1%}
 
         Mutual Information: {mi_results['mutual_information_bits']:.2f} bits
         Adaptation Index: {adaptation_results['mean_adaptation_index']:.2f}

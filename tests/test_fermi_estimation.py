@@ -7,6 +7,9 @@ including all methods and edge cases.
 
 import pytest
 import numpy as np
+import subprocess
+import sys
+from pathlib import Path
 
 # Import the module under test
 try:
@@ -350,3 +353,26 @@ class TestFermiEstimatorEdgeCases:
         assert len(result['means']) == 1
         assert np.isclose(result['means'][0], 1.0, atol=1e-6)
         assert np.isclose(np.sum(result['weights']), 1.0)
+
+
+def test_import_does_not_change_global_warning_filters():
+    """Importing fermi_estimation must not alter process-wide warning policy."""
+    project_root = Path(__file__).resolve().parents[1]
+    module_path = project_root / "src" / "fermi_estimation.py"
+    code = (
+        "import importlib.util, warnings; "
+        "import numpy; "
+        "before = list(warnings.filters); "
+        f"spec = importlib.util.spec_from_file_location('fermi_test', r'{module_path}'); "
+        "module = importlib.util.module_from_spec(spec); "
+        "spec.loader.exec_module(module); "
+        "raise SystemExit(0 if before == list(warnings.filters) else 1)"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=project_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr

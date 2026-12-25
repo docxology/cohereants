@@ -152,12 +152,27 @@ class TestDetectionLimits:
         assert 'auc' in roc
         assert 0.0 <= roc['auc'] <= 1.0
 
+    def test_roc_analysis_uses_consistent_noise_variance(self):
+        """Signal power shifts H1 without widening the noise distribution."""
+        roc = roc_analysis(10.0, 1.0)
+        assert roc["auc"] > 0.999
+        assert roc["signal_plus_noise_mean"] == 10.0
+        assert roc["signal_plus_noise_std"] == roc["noise_only_std"]
+
     def test_detection_performance_vs_snr(self):
         """Test detection performance vs SNR."""
         snr_db = np.linspace(-10, 20, 5)
         perf = detection_performance_vs_snr(snr_db)
         assert 'pd' in perf
         assert perf['pd'].shape[0] == 5
+
+    def test_detection_performance_interpolates_mds_crossing(self):
+        """MDS is interpolated at the 90% crossing and reachable by 10 dB."""
+        snr_db = np.linspace(-5.0, 15.0, 50)
+        perf = detection_performance_vs_snr(snr_db, pfa_target=1e-3)
+        assert perf["pd"][np.argmin(np.abs(snr_db - 10.0))] > 0.999
+        assert -5.0 < perf["mds_snr_db"] < 15.0
+        assert not np.isclose(perf["mds_snr_db"], snr_db[-1])
 
     def test_sensitivity_analysis(self):
         """Test sensitivity analysis."""
@@ -227,6 +242,8 @@ class TestEnvironmentalChannel:
             assert np.all(np.isfinite(abs_cs))
         with pytest.raises(ValueError, match="H2O"):
             molecular_absorption_cross_section(wl, "not-a-molecule")
+        with pytest.raises(ValueError, match="supported molecules"):
+            molecular_absorption_cross_section(wl, "O3")
 
     def test_rayleigh_scattering_coefficient(self):
         """Test Rayleigh scattering coefficient."""
@@ -349,6 +366,7 @@ class TestNeuralEncoding:
         time_windows = [(0.0, 0.05), (0.05, 0.1)]
         discrim = odor_discrimination_analysis(spikes1, odor_ids, time_windows, 0.001)
         assert 'window_0' in discrim
+        assert discrim['window_0']['classification_protocol'].startswith('stratified_')
 
     def test_adaptation_dynamics_analysis(self):
         """Test adaptation dynamics analysis."""
@@ -399,10 +417,50 @@ class TestPlasmonicGeometry:
         assert 'coupled_enhancement' in result
         assert 'enhancement_ratio' in result
 
+    def test_coupled_dipoles_single_particle_is_uncoupled(self):
+        """A single particle has finite moments and unit enhancement ratio."""
+        epsilon = drude_model_permittivity(np.array([10.0]), 0.138, 27.0)[0]
+        result = coupled_dipoles_near_field(
+            np.array([[0.0, 0.0, 0.0]]),
+            radius_nm=25.0,
+            wavelength_um=10.0,
+            epsilon_particle=epsilon,
+        )
+        assert np.all(np.isfinite(result["dipole_moments"]))
+        assert np.allclose(result["enhancement_ratio"], 1.0)
+        assert result["coupling_strength"] == 0.0
+
+    def test_coupled_dipoles_weak_coupling_tracks_single_particle(self):
+        """Well-separated particles have enhancement ratios near unity."""
+        epsilon = drude_model_permittivity(np.array([10.0]), 0.138, 27.0)[0]
+        result = coupled_dipoles_near_field(
+            np.array([[0.0, 0.0, 0.0], [10000.0, 0.0, 0.0]]),
+            radius_nm=25.0,
+            wavelength_um=10.0,
+            epsilon_particle=epsilon,
+        )
+        assert np.allclose(result["enhancement_ratio"], 1.0, rtol=0.05)
+        assert 0.0 < result["coupling_strength"] < 0.1
+
+    def test_coupled_dipoles_strong_coupling_is_finite(self):
+        """Finite strong coupling no longer cancels the system diagonal."""
+        epsilon = drude_model_permittivity(np.array([10.0]), 0.138, 27.0)[0]
+        result = coupled_dipoles_near_field(
+            np.array([[0.0, 0.0, 0.0], [2000.0, 0.0, 0.0]]),
+            radius_nm=25.0,
+            wavelength_um=10.0,
+            epsilon_particle=epsilon,
+        )
+        assert np.all(np.isfinite(result["dipole_moments"]))
+        assert np.all(np.isfinite(result["enhancement_ratio"]))
+        assert np.all(result["enhancement_ratio"] > 1.0)
+
     def test_coupled_dipoles_positions_shape_error(self):
         """Test coupled dipoles with invalid positions shape."""
         with pytest.raises(ValueError):
             coupled_dipoles_near_field(np.array([1, 2, 3]), 10.0, 5.0, 1+0j)
+        with pytest.raises(ValueError, match="At least one particle"):
+            coupled_dipoles_near_field(np.empty((0, 3)), 10.0, 5.0, 1+0j)
 
     def test_coupled_dipoles_singular_solve_raises(self):
         """A singular dipole interaction matrix is reported rather than hidden."""
@@ -681,12 +739,12 @@ def test_min_detectable_power_array_and_scalar():
     assert scalar_result > 0.0
 
 
-def test_detection_performance_no_detection_falls_through():
-    # Very low SNR range: no point reaches pd_target=0.9, so mds defaults to last.
+def test_detection_performance_no_crossing_reports_nan():
+    # Very low SNR range never reaches pd_target=0.9, so no in-range MDS exists.
     snr_db = np.linspace(-40.0, -30.0, 5)
     result = detection_performance_vs_snr(snr_db, pfa_target=1e-3)
     assert np.all((result["pd"] >= 0.0) & (result["pd"] <= 1.0))
-    assert result["mds_snr_db"] == snr_db[-1]
+    assert np.isnan(result["mds_snr_db"])
     # Identity check (derivable, not reverse-engineered).
     assert np.allclose(result["snr_linear"], 10 ** (snr_db / 10.0))
 
@@ -883,6 +941,7 @@ def test_population_coding_single_class_returns_zero_accuracy():
     result = population_coding_analysis(population, labels)
     # Only one class -> classification accuracy is 0 by the guarded branch.
     assert result["classification_accuracy"] == 0.0
+    assert result["classification_protocol"] == "not_applicable_single_class"
     assert result["explained_variance_ratio"].ndim == 1
     assert np.all(np.isfinite(result["cumulative_variance"]))
 
@@ -893,6 +952,17 @@ def test_population_coding_multi_class_accuracy_in_range():
     labels = np.array([0] * 10 + [1] * 10)
     result = population_coding_analysis(population, labels)
     assert 0.0 <= result["classification_accuracy"] <= 1.0
+    assert result["classification_protocol"] == "stratified_5_fold_cross_validation"
+    assert result["classification_folds"] == 5
+
+
+def test_population_coding_uses_held_out_accuracy():
+    rng = np.random.default_rng(12)
+    population = np.abs(rng.normal(1.0, 0.3, (4, 20, 30)))
+    labels = np.array([0] * 10 + [1] * 10)
+    result = population_coding_analysis(population, labels)
+    assert result["classification_accuracy"] < 1.0
+    assert result["classification_accuracy_std"] > 0.0
 
 
 def test_mutual_information_length_mismatch_raises():
@@ -921,6 +991,7 @@ def test_odor_discrimination_single_odor_zero_accuracy():
     assert set(result.keys()) == {"window_0", "window_1"}
     # A single odor identity yields zero classification accuracy.
     assert result["window_0"]["classification_accuracy"] == 0.0
+    assert result["window_0"]["classification_protocol"] == "not_applicable_single_odor"
 
 # --- merged from test_coverage_spectral_unmixing.py ---
 

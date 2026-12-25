@@ -132,6 +132,12 @@ def coupled_dipoles_near_field(
     """
     Calculate near-field enhancement for coupled plasmonic nanoparticles.
 
+    Uses the dipole approximation and solves ``(I - G) p = alpha_0 E_0``, where
+    ``G`` contains only off-diagonal retarded dipole-dipole interactions. A
+    single particle is therefore uncoupled and has an enhancement ratio of 1.
+    Particle separations much larger than the particle radius satisfy the
+    dipole approximation.
+
     Args:
         positions_nm: Particle positions in nanometers, shape (N, 3)
         radius_nm: Particle radius in nanometers
@@ -142,10 +148,17 @@ def coupled_dipoles_near_field(
 
     Returns:
         Dict with near-field enhancement factors and coupling strengths
+
+    Raises:
+        ValueError: If positions are not an (N, 3) array or N is zero.
+        numpy.linalg.LinAlgError: If particle positions coincide or the
+            interaction system is singular or ill-conditioned.
     """
     positions = np.asarray(positions_nm, dtype=float) * 1e-3  # Convert to μm
     if positions.ndim != 2 or positions.shape[1] != 3:
         raise ValueError("Positions must be (N, 3) array")
+    if positions.shape[0] == 0:
+        raise ValueError("At least one particle position is required")
 
     n_particles = positions.shape[0]
 
@@ -163,16 +176,20 @@ def coupled_dipoles_near_field(
             r_ij = np.linalg.norm(positions[i] - positions[j])
             distances[i, j] = distances[j, i] = r_ij
 
-    # Dipole-dipole interaction matrix
-    G = np.eye(n_particles, dtype=complex)
+    # Dipole-dipole interaction matrix with a zero diagonal.
+    G = np.zeros((n_particles, n_particles), dtype=complex)
 
     for i in range(n_particles):
         for j in range(n_particles):
             if i != j:
                 r = distances[i, j]
-                if r > 0:
-                    # Simplified dipole-dipole interaction (retarded case)
-                    G[i, j] = alpha_0 * (np.exp(1j * k * r) / r**3) * (1 - 1j * k * r)
+                if r <= 0:
+                    raise np.linalg.LinAlgError(
+                        "Coupled-dipole system is singular or ill-conditioned; "
+                        "particle positions must be distinct"
+                    )
+                # Simplified dipole-dipole interaction (retarded case)
+                G[i, j] = alpha_0 * (np.exp(1j * k * r) / r**3) * (1 - 1j * k * r)
 
     # Solve for induced dipole moments: (I - G) * p = alpha_0 * E_0
     I_minus_G = np.eye(n_particles) - G
@@ -196,9 +213,9 @@ def coupled_dipoles_near_field(
     coupled_enhancement = np.abs(dipole_moments) ** 2
     enhancement_ratio = coupled_enhancement / (individual_enhancement + 1e-12)
 
-    # Coupling strength metric
+    # Coupling strength metric (zero for an isolated particle)
     coupling_eigenvalues = np.linalg.eigvals(G)
-    max_coupling = np.max(np.abs(coupling_eigenvalues - 1))
+    max_coupling = float(np.max(np.abs(coupling_eigenvalues)))
 
     return {
         "positions_um": positions,
