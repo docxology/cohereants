@@ -1,8 +1,19 @@
 """Case study orchestration for sensilla_array_directionality."""
 from __future__ import annotations
 
-from .core import *
-from .morphology import *
+import numpy as np
+from .core import (
+    array_gain,
+    compute_beam_pattern,
+    design_circular_array,
+    design_log_periodic_array,
+    mutual_coupling_matrix,
+    sensilla_element_pattern,
+)
+from .morphology import (
+    analyze_sensilla_morphology,
+    frequency_response_analysis,
+)
 from .types import SensillaArrayDirectionalityAnalysis
 
 def compute_sensilla_array_analysis(seed: int = 42) -> SensillaArrayDirectionalityAnalysis:

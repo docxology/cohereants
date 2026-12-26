@@ -1,7 +1,15 @@
 """Case study orchestration for plasmonic_geometry."""
 from __future__ import annotations
 
-from .core import *
+from typing import Dict
+import numpy as np
+from .core import (
+    coupled_dipoles_near_field,
+    drude_model_permittivity,
+    field_distribution_near_particle,
+    optimize_plasmonic_geometry,
+    sweep_plasmonic_quality,
+)
 from .types import PlasmonicGeometryAnalysis
 
 def compute_plasmonic_geometry_analysis(seed: int = 42) -> PlasmonicGeometryAnalysis:

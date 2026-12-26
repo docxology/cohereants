@@ -331,8 +331,9 @@ def adaptation_dynamics_analysis(
                     half_max_value = steady_state + (peak_response - steady_state) / 2
                     half_max_idx = np.argmin(np.abs(post_peak_rate - half_max_value))
                     tau_estimate = post_peak_time[half_max_idx] - peak_time
-                except:
-                    tau_estimate = 0.1  # Default value
+                except (ValueError, IndexError):
+                    # Degenerate or non-numeric adaptation window: keep a conservative default.
+                    tau_estimate = 0.1
             else:
                 tau_estimate = 0.1
 
