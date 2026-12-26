@@ -2,7 +2,7 @@
 
 ## Synthesis
 
-\Cref{fig:empirical_ir_axes} organizes insect IR biology along three axes—active detection, passive cuticle interaction, and applied spectroscopy—while keeping semiochemical IR olfaction in ordinary sensilla as an open hypothesis. The figures and case studies below supply model bounds and preregistered falsifiers; they do not adjudicate receptor mechanism. The five minimal falsifiers at the end of this section map directly to those axes and to the protocol tokens in Methods ({{PROTOCOL_QCL_BAND_UM}}, matched thermal controls, N≥{{PROTOCOL_MIN_N}}).
+\Cref{fig:empirical_ir_axes} organizes insect IR biology along three axes—active detection, passive cuticle interaction, and applied spectroscopy—while keeping semiochemical IR olfaction in ordinary sensilla as an open hypothesis. The figures and case studies below supply model bounds and preregistered falsifiers; they do not adjudicate receptor mechanism. The five minimal falsifiers at the end of this section map directly to those axes and to the protocol tokens in Methods (2--25 µm, matched thermal controls, N≥50).
 
 ## Implications for insect behavior and cognition
 

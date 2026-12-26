@@ -2,7 +2,7 @@
 
 ## Objective
 
-Comprehensive atmospheric channel modeling benchmarked against atmospheric spectroscopy concepts: molecular absorption (H\textsubscript{2}O, CO\textsubscript{2}, CH\textsubscript{4}, O\textsubscript{3}), Rayleigh scattering, aerosol effects, channel-capacity mapping with 8-14 $\mu\mathrm{m}$ window emphasis, wavelength optimization over selected ranges, and environmental sensitivity analysis for candidate IR communication scenarios [@gordon2022hitran].
+Comprehensive atmospheric channel modeling benchmarked against atmospheric spectroscopy concepts: molecular absorption (H\textsubscript{2}O, CO\textsubscript{2}, CH\textsubscript{4}), Rayleigh scattering, aerosol effects, channel-capacity mapping with 8-14 $\mu\mathrm{m}$ window emphasis, wavelength optimization over selected ranges, and environmental sensitivity analysis for candidate IR communication scenarios [@gordon2022hitran].
 
 ## Interpretation
 
@@ -14,7 +14,7 @@ The case study compares how humidity, temperature, and path length shift usable 
 
 ## Methods (src)
 
-- `src/case_studies/environmental_channel.py`
+- `src/case_studies/environmental_channel/`
   - `molecular_absorption_cross_section(wavelengths, molecule_type)` — H2O, CO2, CH4 absorption
   - `rayleigh_scattering_coefficient(wavelengths, air_density)` — molecular scattering
   - `atmospheric_transmission_comprehensive(wavelengths, conditions)` — multi‑component transmission
@@ -35,7 +35,7 @@ The case study compares how humidity, temperature, and path length shift usable 
 <!-- alt: Atmospheric channel model with absorption, scattering, and capacity maps across humidity and temperature; engineering channel bounds. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{../output/figures/environmental_channel_comprehensive_analysis.png}
+\includegraphics[width=0.9\textwidth]{../../output/figures/environmental_channel_comprehensive_analysis.png}
 \caption{Environmental channel model with absorption, scattering, and capacity maps across humidity and temperature grids. Claim boundary: channel-capacity sensitivity demo under modeled clear/humid conditions; not a measured insect range.}
 \label{fig:app_env_channel}
 \end{figure}
@@ -45,7 +45,7 @@ The case study compares how humidity, temperature, and path length shift usable 
 <!-- alt: Integrated information decomposition across molecular, receptor, neural, and environmental terms; bounds sensor throughput, not biological proof. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{../output/figures/integrated_analysis_information_analysis.png}
+\includegraphics[width=0.9\textwidth]{../../output/figures/integrated_analysis_information_analysis.png}
 \caption{Integrated information decomposition across molecular, receptor, neural, and environmental terms. Claim boundary: bounds sensor throughput; does not establish biological IR olfaction.}
 \label{fig:integrated_info}
 \end{figure}

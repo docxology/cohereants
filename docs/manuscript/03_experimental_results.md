@@ -17,14 +17,14 @@ Typical reference ranges used in the model comparison:
 - Moth pheromone ORNs: duration encoding appears early in the olfactory pathway [@barta2024stimulus].
 - Slower comparison cases: diffusion-plus-binding terms are treated as model parameters, not as a single empirical constant.
 
-Model outputs indicate improvement factors of $\approx {{IMPROVEMENT_FACTOR_LOW}}\text{--}{{IMPROVEMENT_FACTOR_HIGH}}\times$ when the hypothetical IR-detection term is set below slower diffusion-dominated terms. This is a sensitivity result: it identifies the timing regime an IR pathway would need to occupy, rather than proving that the pathway exists.
+Model outputs indicate improvement factors of $\approx 1.2\text{--}4\times$ when the hypothetical IR-detection term is set below slower diffusion-dominated terms. This is a sensitivity result: it identifies the timing regime an IR pathway would need to occupy, rather than proving that the pathway exists.
 
 See \Cref{fig:response_time_comparison} for the comparison.
 
 <!-- alt: Response-time constraint map comparing insect ORN latencies, slower model terms, and a hypothetical IR-stage target; engineering bounds, not biological proof. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width={{FIGURE_WIDTH_RESPONSE_TIME}}\textwidth]{../../output/figures/response_time_comparison.png}
+\includegraphics[width=1.0\textwidth]{../../output/figures/response_time_comparison.png}
 \caption{Response-time constraint map. Literature-anchored insect ORN timing is plotted beside slower model terms and faster visual/auditory reference bands. The figure asks where a proposed IR stage would need to fall to add information beyond already-fast molecular ORN responses; it does not treat IR olfaction as established.}
 \label{fig:response_time_comparison}
 \end{figure}
@@ -39,7 +39,7 @@ The conservative interpretation is multimodal possibility, not multimodal proof.
 
 ### Sensilla Orientation and Directional Detection
 
-The array models in \Cref{sec:app_sensilla_array} estimate directional gain from geometry and coupling. The reference half-power beamwidth of {{BEAM_WIDTH_LOW_DEG}}--{{BEAM_WIDTH_HIGH_DEG}}$^{\circ}$ comes from the manuscript's model defaults. Controlled orientation assays would be needed to determine whether directional gain contributes to observed insect behavior. The Discussion gives falsifiers for that hypothesis.
+The array models in \Cref{sec:app_sensilla_array} estimate directional gain from geometry and coupling. The reference half-power beamwidth of 15--30$^{\circ}$ comes from the manuscript's model defaults. Controlled orientation assays would be needed to determine whether directional gain contributes to observed insect behavior. The Discussion gives falsifiers for that hypothesis.
 
 ### Specialized Infrared Sensors
 
@@ -49,8 +49,8 @@ Pyrophilous beetles provide the clearest insect precedent for specialized IR org
 
 - **Species**: *Melanophila acuminata*, *Acanthocnemus nigricans*, *Aradus* spp., *Merimna atrata*
 - **Evolutionary Origin**: Mechanosensory or thermosensory sensilla modified for radiant-energy detection (photomechanic or microbolometer)
-- **Detection Range**: {{BIOMIMETIC_IR_BAND_UM}} infrared wavelengths (literature-anchored *Melanophila* band)
-- **Response Threshold**: ${{BIOMIMETIC_THRESHOLD_MW_CM2}}\,\mathrm{mW}/\mathrm{cm}^2$ (electrophysiology literature range)
+- **Detection Range**: 2.8--6 µm infrared wavelengths (literature-anchored *Melanophila* band)
+- **Response Threshold**: $11--17.3\,\mathrm{mW}/\mathrm{cm}^2$ (electrophysiology literature range)
 - **Organ Structure**: Pit-organ photomechanic sensilla, flat-bug thoracic sensilla, or prothoracic disc organs depending on species
 
 **Evolutionary Implications**: These beetle organs support the plausibility of insect IR sensing in fire-associated contexts. They do not by themselves demonstrate semiochemical IR olfaction, so the manuscript uses them as anatomical and transduction precedents rather than as direct evidence for the central hypothesis.
@@ -72,7 +72,7 @@ See \Cref{fig:composite_cross_domain_overview} for the cross-domain computationa
 <!-- alt: Cross-domain computational overview linking atmospheric windows, sensilla resonance estimates, CHC bands, and timing constraints; hypothesis map, not an experimental setup. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width={{FIGURE_WIDTH_COMPOSITE}}\textwidth]{../../output/figures/composite_cross_domain_overview.png}
+\includegraphics[width=0.95\textwidth]{../../output/figures/composite_cross_domain_overview.png}
 \caption{Cross-domain evidence map linking atmospheric transmission (\Cref{fig:atmospheric_transmission}), sensilla resonance estimates (\Cref{fig:sensilla_wavelength_matching}), CHC-associated bands (\Cref{fig:chc_spectra_example}), and literature-constrained timing (\Cref{fig:response_time_comparison}). Claim boundary: hypothesis ladder identifying testable overlaps; not an experimental setup diagram.}
 \label{fig:composite_cross_domain_overview}
 \end{figure}

@@ -31,7 +31,7 @@ The Discussion lists five minimal falsifiers; they are the operational closure f
 
 **Translation targets** (grounded in model outputs, not biological proof):
 
-- Biomimetic uncooled IR sensors informed by pit-organ and sensilla geometry (bands {{BIOMIMETIC_IR_BAND_UM}}, thresholds {{BIOMIMETIC_THRESHOLD_MW_CM2}} mW/cm²) [@siebke2014biomimetic].
+- Biomimetic uncooled IR sensors informed by pit-organ and sensilla geometry (bands 2.8--6 µm, thresholds 11--17.3 mW/cm²) [@siebke2014biomimetic].
 - Pest-monitoring assay design with wavelength-specific stimulation and thermal controls.
 - Channel-capacity and detection-limit estimates from `src/case_studies/environmental_channel/` and `src/case_studies/detection_limits/` as engineering upper bounds.
 

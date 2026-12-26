@@ -24,7 +24,7 @@ See \Cref{fig:response_time_comparison} for the comparison.
 <!-- alt: Response-time constraint map comparing insect ORN latencies, slower model terms, and a hypothetical IR-stage target; engineering bounds, not biological proof. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width=1.0\textwidth]{../output/figures/response_time_comparison.png}
+\includegraphics[width=1.0\textwidth]{../../output/figures/response_time_comparison.png}
 \caption{Response-time constraint map. Literature-anchored insect ORN timing is plotted beside slower model terms and faster visual/auditory reference bands. The figure asks where a proposed IR stage would need to fall to add information beyond already-fast molecular ORN responses; it does not treat IR olfaction as established.}
 \label{fig:response_time_comparison}
 \end{figure}
@@ -39,14 +39,7 @@ The conservative interpretation is multimodal possibility, not multimodal proof.
 
 ### Sensilla Orientation and Directional Detection
 
-If sensilla function as directional electromagnetic antennas, this would explain observed self-orienting behaviors where sensilla hairs align toward odor sources. This orientation optimizes electromagnetic coupling and signal detection.
-
-**Directional Properties**: Sensilla exhibit properties consistent with directional antennas:
-- **Beam Width**: 15--30$^{\circ}$ half-power beamwidth
-- **Front-to-Back Ratio**: 10-20 dB directional selectivity
-- **Gain Pattern**: Maximum sensitivity in the forward direction
-
-**Behavioral validation**: Experimental studies show localization accuracy of $\pm 15\text{--}30^{\circ}$ in wind-tunnel assays, which is consistent with antenna-like gain patterns having 15-30$^{\circ}$ half-power beamwidths. However, these studies used chemical gradients, so controlled IR-only assays are required to disambiguate electromagnetic detection from volatile plume structure. See array directionality case study in \Cref{sec:app_sensilla_array}. We provide minimal falsifiers in the Discussion.
+The array models in \Cref{sec:app_sensilla_array} estimate directional gain from geometry and coupling. The reference half-power beamwidth of 15--30$^{\circ}$ comes from the manuscript's model defaults. Controlled orientation assays would be needed to determine whether directional gain contributes to observed insect behavior. The Discussion gives falsifiers for that hypothesis.
 
 ### Specialized Infrared Sensors
 
@@ -79,7 +72,7 @@ See \Cref{fig:composite_cross_domain_overview} for the cross-domain computationa
 <!-- alt: Cross-domain computational overview linking atmospheric windows, sensilla resonance estimates, CHC bands, and timing constraints; hypothesis map, not an experimental setup. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.95\textwidth]{../output/figures/composite_cross_domain_overview.png}
+\includegraphics[width=0.95\textwidth]{../../output/figures/composite_cross_domain_overview.png}
 \caption{Cross-domain evidence map linking atmospheric transmission (\Cref{fig:atmospheric_transmission}), sensilla resonance estimates (\Cref{fig:sensilla_wavelength_matching}), CHC-associated bands (\Cref{fig:chc_spectra_example}), and literature-constrained timing (\Cref{fig:response_time_comparison}). Claim boundary: hypothesis ladder identifying testable overlaps; not an experimental setup diagram.}
 \label{fig:composite_cross_domain_overview}
 \end{figure}
