@@ -14,7 +14,7 @@ Synthetic spike trains and population metrics explore how fast ORN-like encoders
 
 ## Methods (src)
 
-- `src/case_studies/neural_encoding.py`
+- `src/case_studies/neural_encoding/`
   - `generate_spike_trains(stimuli, dt, baseline_rate, max_rate, dynamics)` — realistic spike generation
   - `analyze_spike_train_statistics(spike_data)` — ISI, CV, Fano factor
   - `temporal_coding_analysis(spike_data, stimulus_times)` — latency and precision metrics
@@ -36,7 +36,7 @@ Synthetic spike trains and population metrics explore how fast ORN-like encoders
 <!-- alt: Neural encoding panels with spike trains, population PCA, and information metrics on synthetic ORN time series; model output only. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.9\textwidth]{../output/figures/neural_encoding_comprehensive_analysis.png}
+\includegraphics[width=0.9\textwidth]{../../output/figures/neural_encoding_comprehensive_analysis.png}
 \caption{Neural encoding panels with spike trains, population PCA, and information metrics on synthetic ORN time series. Claim boundary: model output only; does not establish biological IR olfaction.}
 \label{fig:app_neural_encoding_full}
 \end{figure}

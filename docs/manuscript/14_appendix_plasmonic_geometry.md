@@ -5,7 +5,7 @@ Comprehensive plasmonic nanostructure analysis: frequency-dependent permittivity
 
 ## Interpretation
 
-Sweeps identify nanoparticle sizes and materials that maximize near-field enhancement at MIR wavelengths relevant to biomimetic bands {{BIOMIMETIC_IR_BAND_UM}}. Results inform whether receptor-scale structures could, in principle, boost weak narrowband signals—not whether insects employ plasmonics in sensilla.
+Sweeps identify nanoparticle sizes and materials that maximize near-field enhancement at MIR wavelengths relevant to biomimetic bands 2.8--6 µm. Results inform whether receptor-scale structures could, in principle, boost weak narrowband signals—not whether insects employ plasmonics in sensilla.
 
 ## Claim boundary
 

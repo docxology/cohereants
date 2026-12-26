@@ -36,7 +36,7 @@ The thoracic pit organ of *Melanophila acuminata* is the best-characterized inse
 
 *Merimna atrata* carries abdominal IR organs with bimodal thermo- and mechanosensory innervation [@schmitz2000merimna; @schmitz2012merimna]. Flight-tethering experiments revised the functional interpretation from fire attraction to **landing-hazard avoidance** on surfaces hotter than ~60 °C. Evans (2010) argued that inverse-square physics limits reliable long-range fire detection by *Melanophila* to less than often-claimed distances [@evans2010reproductive].
 
-- **Implication for CohereAnts**: Pyrophilous organs establish that insect MIR detection evolves under fire-associated ecology. They are anatomical and transduction precedents for biomimetic bands {{BIOMIMETIC_IR_BAND_UM}} and literature thresholds {{BIOMIMETIC_THRESHOLD_MW_CM2}} mW/cm²—not evidence for semiochemical IR olfaction in ordinary sensilla.
+- **Implication for CohereAnts**: Pyrophilous organs establish that insect MIR detection evolves under fire-associated ecology. They are anatomical and transduction precedents for biomimetic bands 2.8--6 µm and literature thresholds 11--17.3 mW/cm²—not evidence for semiochemical IR olfaction in ordinary sensilla.
 - **Code anchors**: `src/case_studies/plasmonic_geometry/`; `src/case_studies/detection_limits/`.
 
 ### Hematophagy and Host-Finding
@@ -45,7 +45,7 @@ Chandel et al. showed that *Aedes aegypti* uses thermal IR near skin temperature
 
 *Rhodnius prolixus* lacks specialized IR organs but discriminates radiant IR from convective heat via combinatorial coding of peg-in-pit (PSw) and tapered-hair (THw) warm cells; forced convection disrupts the response quotient [@zopf2014infrared; @zopf2015convection]. Lazzari reviewed how physics shapes hematophagous orientation: radiant IR operates at longer range than convective heat within ~10 cm of the host [@lazzari2009orientation].
 
-- **Implication for CohereAnts**: Mosquito and kissing-bug studies motivate thermal-IR protocol separation ({{MOSQUITO_IR_SOURCE_TEMP_C}} °C blackbody, peak ~{{MOSQUITO_IR_PEAK_UM}} µm) and Rhodnius-style controls that distinguish T oscillations from IR power.
+- **Implication for CohereAnts**: Mosquito and kissing-bug studies motivate thermal-IR protocol separation (34 °C blackbody, peak ~9.4 µm) and Rhodnius-style controls that distinguish T oscillations from IR power.
 - **Code anchors**: `src/case_studies/active_inference.py`; `src/case_studies/environmental_channel/`.
 
 ### Pollination and Mutualism
@@ -120,7 +120,7 @@ See \Cref{fig:empirical_ir_axes} for a schematic synthesis of the three function
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{../../output/figures/empirical_ir_axes.png}
-\caption{Three-axis schematic of insect IR biology synthesized from the comparative table above. Active photomechanic organs anchor biomimetic bands {{BIOMIMETIC_IR_BAND_UM}} and thresholds {{BIOMIMETIC_THRESHOLD_MW_CM2}}~mW/cm²; passive cuticle/thermosensory pathways set background IR context; applied spectroscopy validates discriminative structure without demonstrating in vivo semiochemical IR olfaction. Claim boundary: literature synthesis, not new empirical measurement.}
+\caption{Three-axis schematic of insect IR biology synthesized from the comparative table above. Active photomechanic organs anchor biomimetic bands 2.8--6 µm and thresholds 11--17.3~mW/cm²; passive cuticle/thermosensory pathways set background IR context; applied spectroscopy validates discriminative structure without demonstrating in vivo semiochemical IR olfaction. Claim boundary: literature synthesis, not new empirical measurement.}
 \label{fig:empirical_ir_axes}
 \end{figure}
 

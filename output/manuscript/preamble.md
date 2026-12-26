@@ -5,8 +5,8 @@
 
 % Map common Unicode subscripts and degree symbol to LaTeX-friendly macros
 
-% Page layout (project override; prevents Layer 1 default 0.75in injection)
-\usepackage[margin=0.2in]{geometry}
+% Reserve a little more bottom margin for the numbered footer.
+\usepackage[margin=0.2in,bottom=0.3in,footskip=14pt]{geometry}
 
 % Counter behaviour
 \usepackage{chngcntr}
@@ -19,7 +19,15 @@
 \captionsetup{justification=raggedright,singlelinecheck=false}
 \captionsetup[figure]{position=bottom,skip=10pt}
 \captionsetup[table]{position=top,skip=10pt}
-\AtBeginEnvironment{figure}{\raggedright}
+\AtBeginEnvironment{figure}{%
+  \raggedright
+  \setkeys{Gin}{height=0.85\textheight,keepaspectratio}%
+}
+
+% Let long code signatures wrap inside nested lists.
+\makeatletter
+\AtBeginEnvironment{itemize}{\ifnum\@itemdepth>0\relax\raggedright\fi}
+\makeatother
 
 % Titlesec formatting
 \usepackage{titlesec}

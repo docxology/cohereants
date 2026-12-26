@@ -38,7 +38,7 @@ These windows overlap some CHC- and cuticle-associated vibrational bands, but ov
 <!-- alt: Atmospheric transmission versus wavelength with shaded mid-IR, long-wave, and far-IR windows and a biomimetic 2.8–6 µm band; coarse model scope, not a range proof. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width=1.0\textwidth]{../output/figures/atmospheric_transmission.png}
+\includegraphics[width=1.0\textwidth]{../../output/figures/atmospheric_transmission.png}
 \caption{Atmospheric transmission window analysis from \texttt{src.core.calculate\_atmospheric\_transmission()} across 1--30~\(\mu\mathrm{m}\). Shaded bands mark modeled windows and the literature-anchored biomimetic band 2.8--6 µm. Claim boundary: window overlap is necessary but not sufficient for semiochemical IR communication.}
 \label{fig:atmospheric_transmission}
 \end{figure}
@@ -64,7 +64,7 @@ See \Cref{fig:sensilla_wavelength_matching} for representative morphometric inpu
 <!-- alt: Representative sensilla dimensions and modeled quarter- and half-wave resonance estimates plotted against atmospheric windows; geometry screening, not receptor tuning proof. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width=1.0\textwidth]{../output/figures/sensilla_wavelength_matching.png}
+\includegraphics[width=1.0\textwidth]{../../output/figures/sensilla_wavelength_matching.png}
 \caption{Representative sensilla dimensions and quarter-/half-wave resonance estimates from \texttt{src.sensilla.analyze\_sensilla\_dimensions()}. Claim boundary: model probes, not measured insect IR receptor tuning curves.}
 \label{fig:sensilla_wavelength_matching}
 \end{figure}
@@ -83,7 +83,7 @@ See \Cref{fig:chc_spectra_example} for a deterministic CHC fixture analyzed via 
 <!-- alt: Synthetic cuticular-hydrocarbon infrared spectrum with C-H stretch and bend regions annotated; fixture for spectral feature extraction, not a measured ant spectrum. -->
 \begin{figure}[h]
 \centering
-\includegraphics[width=1.0\textwidth]{../output/figures/chc_spectra_example.png}
+\includegraphics[width=1.0\textwidth]{../../output/figures/chc_spectra_example.png}
 \caption{CHC infrared spectrum fixture processed by \texttt{analyze\_chc\_spectra()}. Claim boundary: supports feature extraction and hypothesis generation; does not establish in vivo semiochemical IR olfaction.}
 \label{fig:chc_spectra_example}
 \end{figure}
@@ -125,23 +125,23 @@ The project enforces the template's $\geq 90\%$ `src/` coverage gate and maps co
 - `src/spectroscopy.py::analyze_chc_spectra()` → `tests/test_spectroscopy_analysis.py::TestAnalyzeChcSpectra`
 
 **Advanced Case Studies:**
-- `src/case_studies/detection_limits.py` → `tests/test_case_studies.py::TestDetectionLimits`
-- `src/case_studies/neural_encoding.py` → `tests/test_case_studies.py::TestNeuralEncoding`
-- `src/case_studies/environmental_channel.py` → `tests/test_case_studies.py::TestEnvironmentalChannel`
+- `src/case_studies/detection_limits/` → `tests/test_case_studies.py::TestDetectionLimits`
+- `src/case_studies/neural_encoding/` → `tests/test_case_studies.py::TestNeuralEncoding`
+- `src/case_studies/environmental_channel/` → `tests/test_case_studies.py::TestEnvironmentalChannel`
 
 All tests use fixed random seeds (42) and validate numerical stability, broadcasting behavior, and edge conditions.
 
 ### Experimental Protocol Specification
 
-Engineering deliverables prioritize preregistered, IR-only assays with thermal controls:
+Engineering deliverables describe proposed IR-only assays with thermal controls:
 
 | Parameter | Specification | Source tier |
 |-----------|---------------|-------------|
 | QCL/LED band | 2--25 µm | `src/manuscript_fixtures.py` |
 | Power density | 0.1--2 mW/cm² | protocol default |
-| Thermal control | matched power deposition | preregistered assay |
+| Thermal control | matched power deposition | proposed assay |
 | Minimum N | ≥50 per condition | preregistration |
-| SNR operating point | 10 dB (model) | `output/data/detection_limits_spec.json` |
+| SNR operating point | 10 dB | Configured model default in `src/manuscript_variables.py` |
 
 Mosquito thermal-IR host-seeking assays use skin-temperature blackbody sources (34 °C, peak ~9.4 µm, range ~0.7 m) and are not interchangeable with narrowband QCL olfactometry [@chandel2024thermal; @corfas2015trpa1]. *Melanophila* pit-organ photomechanic precedents anchor biomimetic bands 2.8--6 µm and literature thresholds 11--17.3 mW/cm² [@schmitz2011infrared; @hammer2001sensitivity; @schmitztrenner2003spectral; @evans2005thermopneumatic; @siebke2014biomimetic].
 
