@@ -1,8 +1,19 @@
 """Case study orchestration for neural_encoding."""
 from __future__ import annotations
 
-from .core import *
-from .population import *
+from typing import Dict
+import numpy as np
+from .core import (
+    analyze_spike_train_statistics,
+    generate_spike_trains,
+    temporal_coding_analysis,
+)
+from .population import (
+    adaptation_dynamics_analysis,
+    mutual_information_analysis,
+    odor_discrimination_analysis,
+    population_coding_analysis,
+)
 from .types import NeuralEncodingAnalysis
 
 def compute_neural_encoding_analysis(seed: int = 42) -> NeuralEncodingAnalysis:

@@ -1,7 +1,12 @@
 """Case study orchestration for environmental_channel."""
 from __future__ import annotations
 
-from .core import *
+from typing import Dict
+import numpy as np
+from .core import (
+    atmospheric_transmission_comprehensive,
+    channel_capacity_analysis,
+)
 from .types import EnvironmentalChannelAnalysis
 
 def compute_environmental_channel_analysis() -> EnvironmentalChannelAnalysis:
