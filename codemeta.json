@@ -1,14 +1,21 @@
 {
   "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
-  "name": "compliance-cohereants",
+  "name": "cohereants",
   "description": "When do bugs see (infra)red? On the Visual and Infra-red in the Insect Perceptual Apparatus",
-  "version": "1.0.0",
+  "version": "2026.12.30",
   "license": "https://spdx.org/licenses/Apache-2.0",
-  "codeRepository": "https://github.com/docxology/compliance-cohereants",
+  "codeRepository": "https://github.com/docxology/cohereants",
   "author": [
     {
       "@type": "Person",
+      "givenName": "Tucker",
+      "familyName": "Chambers",
+      "@id": "https://orcid.org/0009-0008-3793-7872"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0000-0001-6232-9096",
       "givenName": "Daniel Ari",
       "familyName": "Friedman"
     }

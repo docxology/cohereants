@@ -1,7 +1,8 @@
+manuscript_dir: docs/manuscript
 paper:
   title: When do bugs see (infra)red?
   subtitle: On the Visual and Infra-red in the Insect Perceptual Apparatus
-  version: 1.0.0
+  version: "2026.12.30"
   date: ''
 authors:
 - name: Tucker Chambers
@@ -12,9 +13,7 @@ authors:
   orcid: 0000-0001-6232-9096
   affiliation: Active Inference Institute
 publication:
-  doi: 10.5281/zenodo.20450880
-  version_doi: 10.5281/zenodo.20450970
-  version_record: https://zenodo.org/records/20450970
+  release_status: unreleased
   github_repository: docxology/cohereants
   journal: ''
   year: '2026'

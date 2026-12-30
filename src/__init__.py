@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-__version__ = "3.0.0"
+__version__ = "2026.12.30"
 __author__ = "Tucker Chambers, Daniel A. Friedman"
 
 from src.behavioral import analyze_behavioral_response, calculate_response_statistics, generate_behavioral_plots

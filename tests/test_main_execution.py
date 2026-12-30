@@ -6,6 +6,8 @@ import importlib
 import os
 import subprocess
 import sys
+import tomllib
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -57,7 +59,9 @@ class TestMainExecutionBlocks:
 
     def test_package_init_main_block(self):
         result = _run_script("src/__init__.py")
-        assert "CohereAnts v3.0.0" in result.stdout
+        with (Path(_PROJECT_ROOT) / "pyproject.toml").open("rb") as stream:
+            version = tomllib.load(stream)["project"]["version"]
+        assert f"CohereAnts v{version}" in result.stdout.splitlines()
         assert "Running demo analysis..." in result.stdout
 
 

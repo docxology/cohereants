@@ -8,15 +8,22 @@ authors:
   given-names: Daniel A.
   orcid: https://orcid.org/0000-0001-6232-9096
 cff-version: 1.2.0
-date-released: '2026-05-29'
-doi: 10.5281/zenodo.20450880
-identifiers:
-- type: doi
-  value: 10.5281/zenodo.20450880
-  description: Concept DOI (always resolves to the latest version)
-- type: doi
-  value: 10.5281/zenodo.20450970
-  description: Version DOI for v1.0.0
+references:
+  - type: software
+    title: When do bugs see (infra)red? On the Visual and Infra-red in the Insect Perceptual Apparatus
+    authors:
+    - affiliation: Independent Researcher
+      family-names: Chambers
+      given-names: Tucker
+      orcid: https://orcid.org/0009-0008-3793-7872
+    - affiliation: Active Inference Institute
+      family-names: Friedman
+      given-names: Daniel A.
+      orcid: https://orcid.org/0000-0001-6232-9096
+    version: "1.0.0"
+    date-released: "2026-05-29"
+    doi: 10.5281/zenodo.20450970
+    url: https://doi.org/10.5281/zenodo.20450880
 keywords:
 - insect olfaction
 - infrared detection
@@ -27,9 +34,9 @@ keywords:
 - active inference
 - reproducible research
 license: Apache-2.0
-message: If you use this software, please cite it using the metadata from this file.
+message: For development work, cite the commit used. The listed reference identifies the published v1.0.0 deposit.
 repository-code: https://github.com/docxology/cohereants
 title: When do bugs see (infra)red? On the Visual and Infra-red in the Insect Perceptual
   Apparatus
 type: software
-version: 1.0.0
+version: "2026.12.30"

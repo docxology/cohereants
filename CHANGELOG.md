@@ -1,8 +1,7 @@
 # Changelog
 
-All notable changes to `compliance-cohereants` are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+CohereAnts follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Development versions use calendar dates in `YYYY.MM.DD` form.
 
 ## [Unreleased]
 
@@ -12,6 +11,13 @@ All notable changes to `compliance-cohereants` are documented here. The format f
   from the requested design or the pooled effect of two observed groups.
 - Correct FastICA whitening, the row-wise update and reconstruction in band space.
 - Return complex array currents in input wavelength order for both coupling modes.
+
+## [2026.12.30] (planned)
+
+### Changed
+
+- Align the package, CLI banner and manuscript metadata on a development
+  date. Preserve the publication record for v1.0.0.
 
 ## [1.0.0] - 2026-12-26
 
