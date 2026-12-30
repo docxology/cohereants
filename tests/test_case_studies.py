@@ -1108,6 +1108,41 @@ def test_independent_component_analysis_spectra_happy_path_and_validation():
         api.independent_component_analysis_spectra(np.arange(8.0), n_components=2)
 
 
+def test_fastica_recovers_sources_and_rectangular_mixing():
+    rng = np.random.default_rng(123)
+    sources = np.column_stack((rng.laplace(size=4096), rng.uniform(-1, 1, 4096)))
+    spectra = sources @ np.array([[1.0, 0.5, -0.4], [0.2, 1.4, 0.7]]) + [4, 3, 2]
+    result = independent_component_analysis_spectra(spectra, 2, tol=1e-8)
+    recovered = result["independent_components"]
+    assert result["converged"]
+    assert result["mixing_matrix"].shape == (3, 2)
+    np.testing.assert_allclose(result["reconstructed_spectra"], spectra, atol=1e-10)
+    np.testing.assert_allclose(recovered.T @ recovered / len(spectra), np.eye(2), atol=1e-10)
+    # Source signs and order are indeterminate.
+    correlation = np.abs(np.corrcoef(sources.T, recovered.T)[:2, 2:])
+    assert np.all(correlation.max(axis=0) > 0.98)
+    assert np.all(correlation.max(axis=1) > 0.98)
+    repeat = independent_component_analysis_spectra(spectra, 2, tol=1e-8)
+    np.testing.assert_allclose(recovered, repeat["independent_components"])
+
+
+def test_fastica_truncates_null_directions_and_reconstructs_retained_subspace():
+    x = np.array([[-2, 1], [-1, -2], [1, 2], [2, -1]], dtype=float)
+    x[:, 0] *= 3
+    reduced = independent_component_analysis_spectra(x, 1, max_iter=1)
+    np.testing.assert_allclose(reduced["reconstructed_spectra"][:, 0], x[:, 0])
+    np.testing.assert_allclose(reduced["reconstructed_spectra"][:, 1], 0, atol=1e-12)
+    assert reduced["converged"] and reduced["n_iterations"] == 1
+    redundant = np.column_stack((x, x[:, 0] + x[:, 1]))
+    full = independent_component_analysis_spectra(redundant, 3)
+    assert full["independent_components"].shape == (4, 2)
+    np.testing.assert_allclose(full["reconstructed_spectra"], redundant, atol=1e-10)
+    with pytest.raises(ValueError, match="rank"):
+        independent_component_analysis_spectra(np.ones((5, 2)), 2)
+    with pytest.raises(ValueError, match="positive"):
+        independent_component_analysis_spectra(x, 2, max_iter=0)
+
+
 def test_spectral_feature_extraction_methods_and_zero_peak_branch():
     api = _spectral_unmixing_api()
     wavelengths = np.linspace(2.5, 20.0, 60)

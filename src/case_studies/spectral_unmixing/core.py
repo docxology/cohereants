@@ -205,67 +205,62 @@ def vertex_component_analysis(spectra: np.ndarray, n_components: int) -> Dict[st
 
 def independent_component_analysis_spectra(
     spectra: np.ndarray, n_components: int, max_iter: int = 1000, tol: float = 1e-4
-) -> Dict[str, np.ndarray]:
-    """
-    Independent Component Analysis (ICA) for blind source separation of spectra.
+) -> Dict[str, Union[np.ndarray, int, bool]]:
+    """Separate rows of spectra with symmetric tanh FastICA.
 
-    Uses FastICA algorithm with spectral data preprocessing.
+    The requested dimension is capped at the numerical rank after centering.
+    The unmixing matrix acts on whitened samples. The mixing matrix maps
+    component columns back to bands, with the original mean added separately.
     """
     X = np.asarray(spectra, dtype=float)
-    if X.ndim != 2:
-        raise ValueError("Spectra must be 2D array")
+    if X.ndim != 2 or not X.size:
+        raise ValueError(f"Spectra must be a nonempty 2D array, got {X.shape}")
+    if (
+        not isinstance(n_components, (int, np.integer))
+        or not isinstance(max_iter, (int, np.integer))
+        or n_components < 1
+        or max_iter < 1
+        or not 0 < tol < np.inf
+    ):
+        raise ValueError(
+            f"Expected positive components, iterations and tolerance, got {n_components}, {max_iter}, {tol}"
+        )
 
     n_samples, n_bands = X.shape
-    n_components = min(n_components, n_samples, n_bands)
+    mean = X.mean(axis=0)
+    centered = X - mean
+    _, singular_values, Vt = svd(centered, full_matrices=False)
+    cutoff = singular_values[0] * max(n_samples, n_bands) * np.finfo(float).eps
+    rank = int(np.count_nonzero(singular_values > cutoff))
+    if rank == 0:
+        raise ValueError("Centered spectra have zero rank")
+    n_components = min(n_components, rank)
 
-    # Center and whiten the data
-    X_centered = X - np.mean(X, axis=0)
+    # FastICA takes expectations over samples, so whiten to population covariance I.
+    scales = np.sqrt(n_samples) / singular_values[:n_components]
+    whitening_matrix = scales[:, None] * Vt[:n_components]
+    X_whitened = centered @ whitening_matrix.T
 
-    # PCA whitening
-    U, s, Vt = svd(X_centered, full_matrices=False)
-    # Keep only the first n_components
-    s_trunc = s[:n_components]
-    Vt_trunc = Vt[:n_components, :]
-
-    # Whitening matrix
-    whitening_matrix = np.diag(1.0 / np.sqrt(s_trunc + 1e-12)) @ Vt_trunc
-    X_whitened = X_centered @ whitening_matrix.T
-
-    # FastICA iteration
     W = np.random.RandomState(42).normal(size=(n_components, n_components))
-    W = np.linalg.qr(W)[0]  # Orthogonalize
+    W = np.linalg.qr(W)[0]
+    converged = False
+    for iteration in range(1, max_iter + 1):
+        g = np.tanh(X_whitened @ W.T)
+        derivative = (1 - g**2).mean(axis=0)
+        update = (g.T @ X_whitened) / n_samples - derivative[:, None] * W
 
-    for iteration in range(max_iter):
-        W_old = W.copy()
-
-        # FastICA update with tanh nonlinearity
-        Y = X_whitened @ W.T
-        g_Y = np.tanh(Y)
-        g_prime_Y = 1 - g_Y**2
-
-        W_new = (1.0 / n_samples) * (X_whitened.T @ g_Y) - np.mean(g_prime_Y, axis=0)[:, None] * W
-
-        # Gram-Schmidt orthogonalization
-        for i in range(n_components):
-            for j in range(i):
-                W_new[i, :] -= np.dot(W_new[i, :], W_new[j, :]) * W_new[j, :]
-            W_new[i, :] /= np.linalg.norm(W_new[i, :]) + 1e-12
-
+        # The orthogonal polar factor decorrelates all rows symmetrically.
+        left, _, right = svd(update, full_matrices=False)
+        W_new = left @ right
+        alignment = np.abs(np.sum(W_new * W, axis=1))
         W = W_new
-
-        # Check convergence
-        if np.max(np.abs(np.abs(np.diag(W @ W_old.T)) - 1)) < tol:
+        if np.max(np.abs(alignment - 1)) < tol:
+            converged = True
             break
 
-    # Compute independent components
     independent_components = X_whitened @ W.T
-
-    # Mixing matrix
     mixing_matrix = np.linalg.pinv(W @ whitening_matrix)
-
-    # Reconstruct spectra
-    reconstructed = independent_components @ W @ whitening_matrix
-    reconstructed += np.mean(X, axis=0)[None, :]
+    reconstructed = independent_components @ mixing_matrix.T + mean
 
     return {
         "independent_components": independent_components,
@@ -273,6 +268,6 @@ def independent_component_analysis_spectra(
         "whitening_matrix": whitening_matrix,
         "unmixing_matrix": W,
         "reconstructed_spectra": reconstructed,
-        "n_iterations": iteration + 1,
-        "converged": iteration < max_iter - 1,
+        "n_iterations": iteration,
+        "converged": converged,
     }

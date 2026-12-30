@@ -492,6 +492,13 @@ def test_array_pattern_2d_with_and_without_coupling():
     assert with_coupling["gain_db"].shape == (2,)
     assert np.all(with_coupling["patterns"] >= 0.0)
     assert np.all(np.isfinite(with_coupling["directivity"]))
+    currents = with_coupling["currents_used"]
+    assert currents.shape == (len(wavelengths), len(weights))
+    assert np.iscomplexobj(currents)
+    assert not np.allclose(currents[0], currents[1])
+    for wavelength, current in zip(wavelengths, currents):
+        impedance = mutual_coupling_matrix(positions, wavelength, coupling_strength=0.1)
+        np.testing.assert_allclose(impedance @ current, weights, atol=1e-12)
 
     without_coupling = array_pattern_2d(
         wavelengths,
@@ -504,6 +511,17 @@ def test_array_pattern_2d_with_and_without_coupling():
     )
     assert without_coupling["patterns"].shape == (2, n_theta, n_phi)
     assert np.all(np.isfinite(without_coupling["gain_db"]))
+    np.testing.assert_array_equal(without_coupling["currents_used"], np.tile(weights, (2, 1)))
+
+
+@pytest.mark.parametrize("coupled", [False, True])
+def test_array_pattern_2d_retains_wavelength_axis(coupled):
+    for wavelengths in (np.array([8.0]), np.array([])):
+        result = array_pattern_2d(
+            wavelengths, np.array([0.0, 2.0]), np.array([1j, 2.0]),
+            resolution_deg=90.0, include_coupling=coupled,
+        )
+        assert result["currents_used"].shape == (len(wavelengths), 2)
 
 
 def test_array_pattern_2d_weights_size_mismatch_raises():

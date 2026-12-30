@@ -5,7 +5,7 @@ Computation-only module; plotting lives in ``viz.behavioral_plots``.
 """
 
 import numpy as np
-from typing import List, Dict
+from typing import Any, Dict, List
 from scipy import stats
 
 
@@ -243,13 +243,13 @@ class BehavioralAnalyzer:
         return results
 
 
-def analyze_behavioral_response(*args, **kwargs) -> Dict:
+def analyze_behavioral_response(*args: Any, **kwargs: Any) -> Dict:
     """
     Analyze behavioral response data.
 
     This function can be called in multiple ways:
     1. analyze_behavioral_response(treatment, response_times, control_times) - Compare treatment vs control
-    2. analyze_behavioral_response(response_data) - Analyze single dataset
+    2. analyze_behavioral_response(response_data) - Describe a single dataset
     3. analyze_behavioral_response(response_data, control_data) - Compare two datasets
 
     Args:
@@ -257,7 +257,8 @@ def analyze_behavioral_response(*args, **kwargs) -> Dict:
         **kwargs: Additional keyword arguments
 
     Returns:
-        Dictionary containing analysis results
+        Without a control, only the original sample's mean, sample standard
+        deviation, size and label are returned. Comparisons require a control.
 
     Raises:
         ValueError: If inputs are invalid
@@ -295,9 +296,22 @@ def analyze_behavioral_response(*args, **kwargs) -> Dict:
     else:
         raise ValueError("Invalid number of arguments")
 
-    if not control_times:
-        control_times = [abs(np.mean(treatment_times)) + np.random.normal(0, 0.1) for _ in treatment_times]
+    if control_times is None or len(control_times) == 0:
+        values = np.asarray(treatment_times, dtype=float)
+        if values.ndim != 1 or not values.size or not np.isfinite(values).all():
+            raise ValueError(f"Expected a nonempty finite response vector, got shape {values.shape}")
+        mean = float(values.mean())
+        spread = float(values.std(ddof=1)) if values.size > 1 else np.nan
+        return {
+            "treatment": treatment,
+            "sample_sizes": {"treatment": int(values.size)},
+            "treatment_mean": mean,
+            "treatment_std": spread,
+            "mean_response": mean,
+            "response_variability": spread,
+        }
 
+    # Keep the existing magnitude and offset convention for two-group comparisons.
     treatment_times = [abs(t) + 0.1 for t in treatment_times]
     control_times = [abs(t) + 0.1 for t in control_times]
 
@@ -311,68 +325,52 @@ def analyze_behavioral_response(*args, **kwargs) -> Dict:
     return results
 
 
-def calculate_power_analysis(*args, **kwargs) -> Dict[str, float]:
-    """
-    Calculate statistical power for the comparison.
+def calculate_power_analysis(*args: Any, **kwargs: Any) -> Dict[str, float]:
+    """Calculate statistical power for the comparison.
 
-    This function can be called in multiple ways:
-    1. calculate_power_analysis(treatment_times, control_times, alpha) - Original signature
-    2. calculate_power_analysis(treatment_times, n_subjects=20, effect_size=0.8) - Alternative signature
+    Use a two-sided independent-samples t test. For two observed groups,
+    use their pooled Cohen's d and actual sizes.
+    In the design form, pass a treatment vector, n_subjects per group and a
+    standardized effect_size. The vector is retained for API compatibility
+    and does not determine the planned effect. Both forms accept alpha.
 
-    Args:
-        *args: Variable arguments depending on call pattern
-        **kwargs: Additional keyword arguments
-
-    Returns:
-        Dictionary containing power analysis results
+    sample_size is the smaller group size. required_sample_size is undefined
+    because these calls evaluate power without specifying a target power.
     """
     if len(args) == 1 and "n_subjects" in kwargs and "effect_size" in kwargs:
-        treatment_times = args[0]
-        n_subjects = kwargs["n_subjects"]
-        effect_size = kwargs["effect_size"]
-        alpha = kwargs.get("alpha", 0.05)
-
-        control_times = [np.mean(treatment_times) + np.random.normal(0, 0.1) for _ in treatment_times]
-
-    elif len(args) == 2:
-        treatment_times = args[0]
-        control_times = args[1]
-        alpha = kwargs.get("alpha", 0.05)
-
-    elif len(args) == 3:
-        treatment_times = args[0]
-        control_times = args[1]
-        alpha = args[2]
-
+        n1 = n2 = kwargs["n_subjects"]
+        if not isinstance(n1, (int, np.integer)) or n1 < 2:
+            raise ValueError(f"n_subjects must be an integer of at least 2, got {n1}")
+        effect = abs(float(kwargs["effect_size"]))
+        if not np.isfinite(effect):
+            raise ValueError(f"effect_size must be finite, got {effect}")
+    elif len(args) in (2, 3):
+        data = BehavioralData(np.asarray(args[0]).tolist(), np.asarray(args[1]).tolist())
+        n1, n2 = len(data.treatment_times), len(data.control_times)
+        effect = abs(StatisticalAnalyzer().calculate_cohens_d(data))
     else:
         raise ValueError("Invalid arguments")
-    try:
-        from scipy import stats
 
-        behavioral_data = BehavioralData(treatment_times, control_times)
-        cohens_d = abs(behavioral_data.difference / behavioral_data.treatment_std)
+    alpha = float(args[2] if len(args) == 3 else kwargs.get("alpha", 0.05))
+    if not 0 < alpha < 1:
+        raise ValueError(f"alpha must lie between zero and one, got {alpha}")
 
-        n1, n2 = len(treatment_times), len(control_times)
-        n = min(n1, n2)
+    power = np.nan
+    if np.isfinite(effect):
+        df = n1 + n2 - 2
+        critical = stats.t.isf(alpha / 2, df)
+        noncentrality = effect / np.sqrt(1 / n1 + 1 / n2)
+        power = stats.nct.cdf(-critical, df, noncentrality) + stats.nct.sf(
+            critical, df, noncentrality
+        )
 
-        power = stats.power.tt_ind_solve_power(effect_size=cohens_d, nobs1=n, alpha=alpha, ratio=1.0)
-
-        return {
-            "power": float(power),
-            "effect_size": float(cohens_d),
-            "sample_size": n,
-            "required_sample_size": n,
-            "alpha": alpha,
-        }
-
-    except Exception:
-        return {
-            "power": np.nan,
-            "effect_size": np.nan,
-            "sample_size": np.nan,
-            "required_sample_size": np.nan,
-            "alpha": alpha,
-        }
+    return {
+        "power": float(power),
+        "effect_size": float(effect),
+        "sample_size": min(n1, n2),
+        "required_sample_size": np.nan,
+        "alpha": alpha,
+    }
 
 
 def calculate_response_statistics(*args, **kwargs) -> Dict[str, float]:

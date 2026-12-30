@@ -16,7 +16,7 @@ Beam patterns and coupling matrices translate morphometric presets into directio
   - `design_circular_array(n_elements: int, radius_m: float, wavelength_m: float) -> np.ndarray`
   - `sensilla_element_pattern(sensilla_type: str, frequency_hz: float, dimensions: dict) -> np.ndarray`
   - `mutual_coupling_matrix(positions: np.ndarray, wavelength_m: float) -> np.ndarray`
-  - `array_pattern_2d(positions: np.ndarray, element_patterns: np.ndarray, frequency: float, coupling: np.ndarray) -> np.ndarray`
+  - `array_pattern_2d(wavelengths_um, positions, weights, ...)` returns patterns and a row of complex element currents for each wavelength.
   - `analyze_sensilla_morphology(dimensions: np.ndarray, frequency_range: np.ndarray) -> dict`
   - `frequency_response_analysis(array_config: dict, freq_range: np.ndarray) -> dict`
   - `compute_beam_pattern(wavelengths: np.ndarray, positions: np.ndarray, gains: np.ndarray) -> np.ndarray`
