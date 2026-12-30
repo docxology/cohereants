@@ -18,7 +18,7 @@ Synthetic mixtures benchmark unmixing and classification pipelines against known
   - `generate_realistic_chc_spectra(n_compounds: int, n_wavelengths: int, seed: int=42) -> dict` — synthetic CHC spectra with ground truth
   - `nmf_unmix(spectra: np.ndarray, n_components: int, seed: int=42) -> (W, H)` — deterministic NMF
   - `vertex_component_analysis(spectra: np.ndarray, n_endmembers: int) -> np.ndarray` — VCA endmember extraction
-  - `independent_component_analysis_spectra(spectra: np.ndarray, n_components: int) -> np.ndarray` — ICA separation
+  - `independent_component_analysis_spectra(spectra, n_components, ...)` returns FastICA components, the whitening, unmixing and mixing matrices, and spectra reconstructed in the retained subspace.
   - `spectral_feature_extraction(spectra: np.ndarray, wavelengths: np.ndarray, method: str='peaks') -> dict` — peaks, derivatives, PCA, statistical features
   - `advanced_classification_suite(features: np.ndarray, labels: np.ndarray) -> dict` — multi‑algorithm benchmark
   - `performance_metrics_comprehensive(y_true: np.ndarray, y_pred: np.ndarray, y_prob: Optional[np.ndarray]=None) -> dict`

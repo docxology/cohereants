@@ -45,6 +45,29 @@ the linked modules for parameter types, defaults, and implementation owners.
 | [D · Neural encoding](../../src/case_studies/neural_encoding/__init__.py) | `compute_neural_encoding_analysis`, `render_comprehensive_figure`, `NeuralEncodingAnalysis` |
 | [F · Plasmonic geometry](../../src/case_studies/plasmonic_geometry/__init__.py) | `compute_plasmonic_geometry_analysis`, `render_comprehensive_figure`, `PlasmonicGeometryAnalysis` |
 
+## Numerical results
+
+- `src.behavioral.analyze_behavioral_response` returns the mean, sample standard
+  deviation, label and count of a single observed vector. One observation has
+  undefined sample deviation. A test, interval, effect size or significance
+  flag requires a control group. The two-group wrapper retains its magnitude
+  and offset preprocessing for compatibility.
+- `src.behavioral.calculate_power_analysis` evaluates two-sided independent
+  t-test power with the noncentral t distribution. For two observed groups it
+  uses pooled Cohen's d and both sample sizes. In the design form, pass
+  `n_subjects` per group and the standardized `effect_size`. The treatment
+  vector does not determine the planned effect. The result gives the smaller
+  group size in `sample_size`. The legacy `required_sample_size` field is NaN
+  because no target power was specified.
+- `src.case_studies.sensilla_array_directionality.array_pattern_2d` returns
+  `currents_used` with shape `(n_wavelengths, n_elements)`. Row order matches
+  `patterns`. Each uncoupled row contains the supplied weights.
+- `src.case_studies.spectral_unmixing.independent_component_analysis_spectra`
+  limits the component count to the centered numerical rank. Its unmixing
+  matrix acts on whitened data. Multiply the recovered components by
+  `mixing_matrix.T` and add the original band means to reconstruct the
+  retained subspace. Component sign and order are arbitrary.
+
 ## Internal workflow boundaries
 
 - [Spectral unmixing](../../src/case_studies/spectral_unmixing/__init__.py)

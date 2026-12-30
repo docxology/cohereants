@@ -136,13 +136,39 @@ class TestAnalyzeBehavioralResponse:
         assert result["sample_sizes"] == {"treatment": 3, "control": 3}
         assert result["difference"] < 0.0
 
-    def test_single_dataset_signature_generates_control_data(self):
-        np.random.seed(0)
-        result = analyze_behavioral_response(np.array([1.0, 2.0, 3.0]))
+    @pytest.mark.parametrize(
+        "args",
+        [
+            (np.array([-1.0, 1.0, 3.0]),),
+            ("label", [-1.0, 1.0, 3.0]),
+            ("label", [-1.0, 1.0, 3.0], []),
+        ],
+    )
+    def test_single_dataset_only_describes_observed_values(self, args):
+        before = np.random.get_state()
+        result = analyze_behavioral_response(*args)
+        after = np.random.get_state()
+        np.testing.assert_array_equal(before[1], after[1])
+        assert before[0] == after[0] and before[2:] == after[2:]
+        assert result == {
+            "treatment": "Single dataset" if len(args) == 1 else "label",
+            "sample_sizes": {"treatment": 3},
+            "treatment_mean": 1.0,
+            "mean_response": 1.0,
+            "treatment_std": 2.0,
+            "response_variability": 2.0,
+        }
 
-        assert result["treatment"] == "Single dataset"
-        assert result["sample_sizes"] == {"treatment": 3, "control": 3}
-        assert np.isfinite(result["difference"])
+    def test_single_response_and_empty_input(self):
+        from src.insect_analysis import analyze_behavioral_response as analyze
+
+        result = analyze(np.array([0.5]))
+        assert result["mean_response"] == 0.5
+        assert np.isnan(result["response_variability"])
+        assert "significant" not in result and "control_mean" not in result
+        for data in (np.array([]), np.array([1.0, np.nan])):
+            with pytest.raises(ValueError, match="finite"):
+                analyze(data)
 
     def test_two_array_signature(self):
         result = analyze_behavioral_response(np.array([1.0, 2.0, 3.0]), np.array([2.0, 3.0, 4.0]))
@@ -185,20 +211,41 @@ class TestBehavioralUtilityFunctions:
         assert result["response_variance"] == 0.0
         assert result["std_response"] == 0.0
 
-    def test_power_analysis_real_current_environment_behavior(self):
-        result = calculate_power_analysis([4.0, 5.0, 6.0, 4.5, 5.5], [2.0, 3.0, 2.5, 3.5, 2.8])
+    def test_power_uses_pooled_variance_and_both_sample_sizes(self):
+        treatment = [4.0, 5.0, 6.0]
+        control = [1.0, 3.0, 5.0, 7.0]
+        result = calculate_power_analysis(treatment, control, 0.01)
 
-        assert np.isnan(result["power"])
-        assert np.isnan(result["effect_size"])
-        assert np.isnan(result["sample_size"])
-        assert result["alpha"] == 0.05
+        # Sum of squared deviations is 2 + 20, with 5 residual degrees of freedom.
+        effect = 1 / np.sqrt(22 / 5)
+        assert result["effect_size"] == pytest.approx(effect)
+        # Squaring a noncentral t variate gives a noncentral F variate.
+        expected = stats.ncf.sf(stats.f.isf(0.01, 1, 5), 1, 5, effect**2 / (1 / 3 + 1 / 4))
+        assert result["power"] == pytest.approx(expected)
+        assert result["sample_size"] == 3
+        assert result["alpha"] == 0.01
 
-    def test_power_analysis_alternative_signature_real_current_environment_behavior(self):
+    def test_planned_power_uses_requested_design_without_random_controls(self):
+        before = np.random.get_state()
         result = calculate_power_analysis([4.0, 5.0, 6.0], n_subjects=20, effect_size=0.8)
-
-        assert np.isnan(result["power"])
+        after = np.random.get_state()
+        np.testing.assert_array_equal(before[1], after[1])
+        assert before[0] == after[0] and before[2:] == after[2:]
+        expected = stats.ncf.sf(stats.f.isf(0.05, 1, 38), 1, 38, 0.8**2 * 10)
+        assert result["power"] == pytest.approx(expected)
+        assert result["effect_size"] == 0.8
+        assert result["sample_size"] == 20
         assert np.isnan(result["required_sample_size"])
         assert result["alpha"] == 0.05
+        null = calculate_power_analysis([1.0], n_subjects=20, effect_size=0.0)
+        assert null["power"] == pytest.approx(0.05)
+        larger = calculate_power_analysis([1.0], n_subjects=40, effect_size=0.8)
+        assert larger["power"] > result["power"]
+
+    @pytest.mark.parametrize("n, effect, alpha", [(1, 1, 0.05), (3.5, 1, 0.05), (4, np.nan, 0.05), (4, 1, 1)])
+    def test_invalid_power_design(self, n, effect, alpha):
+        with pytest.raises(ValueError):
+            calculate_power_analysis([1.0], n_subjects=n, effect_size=effect, alpha=alpha)
 
 
 class TestBehavioralPlots:
@@ -289,8 +336,7 @@ def test_calculate_power_analysis_invalid_args_raises():
 
 
 def test_calculate_power_analysis_failure_returns_nan():
-    # Identical treatment values -> zero std -> Cohen's d divides by zero, the
-    # except-branch returns NaN-valued metrics.
+    # Zero pooled variance leaves the standardized effect undefined.
     result = calculate_power_analysis([2.0, 2.0, 2.0, 2.0], [2.0, 2.0, 2.0, 2.0])
     assert np.isnan(result["power"])  # identical arrays -> zero-variance -> nan power
     # Whichever branch was taken, the contract keys are present.

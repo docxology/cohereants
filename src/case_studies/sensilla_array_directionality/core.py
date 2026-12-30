@@ -241,11 +241,13 @@ def array_pattern_2d(
         coupling_strength: Mutual coupling coefficient in [0, 1]
 
     Returns:
-        Dict containing pattern data and metadata
+        Pattern data and metadata. The complex currents_used array has shape
+        (n_wavelengths, N), in input wavelength order. Without coupling,
+        each row equals the input weights.
     """
     wavelengths = np.asarray(wavelengths_um, dtype=float)
     pos = np.asarray(positions, dtype=float)
-    weights = np.asarray(weights, dtype=complex)
+    weights = np.asarray(weights, dtype=complex).reshape(-1)
 
     if pos.ndim == 1:
         pos = np.column_stack([pos, np.zeros_like(pos)])
@@ -267,6 +269,7 @@ def array_pattern_2d(
     patterns = np.zeros((n_freq, n_theta, n_phi), dtype=float)
     directivity = np.zeros(n_freq)
     gain_db = np.zeros(n_freq)
+    currents_used = np.empty((n_freq, n_elements), dtype=complex)
 
     for freq_idx, wavelength in enumerate(wavelengths):
         k = 2 * np.pi / wavelength
@@ -291,6 +294,7 @@ def array_pattern_2d(
                 ) from exc
         else:
             currents = weights
+        currents_used[freq_idx] = currents
 
         # Compute array factor
         pattern_2d = np.zeros((n_theta, n_phi))
@@ -325,7 +329,7 @@ def array_pattern_2d(
         "directivity": directivity,
         "gain_db": gain_db,
         "positions": pos,
-        "currents_used": currents if include_coupling else weights,
+        "currents_used": currents_used,
     }
 
 

@@ -225,8 +225,8 @@ All mathematical concepts and equations presented in this manuscript are impleme
 - **`identify_chc_compounds()`**: Identifies potential CHC compounds based on peak positions
 
 ### Behavioral and Response Analysis
-- **`analyze_behavioral_response()`**: Analyzes behavioral response data with statistical testing
-- **`calculate_power_analysis()`**: Performs statistical power analysis for experimental design
+- **`analyze_behavioral_response()`** summarizes a single sample and performs statistical testing when a control group is supplied.
+- **`calculate_power_analysis()`** evaluates two-sided test power from a specified standardized effect or two observed groups.
 - **`calculate_response_statistics()`**: Computes comprehensive statistics for response data
 - **`generate_behavioral_plots()`**: Creates behavioral response visualizations
 
