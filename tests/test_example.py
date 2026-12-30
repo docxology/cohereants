@@ -159,13 +159,14 @@ class TestVisualization:
         assert ax1.get_title() == 'Sensilla Dimensions'
         assert ax2.get_title() == 'Optimal Detection Wavelengths'
 
-    def test_generate_sensilla_visualization_with_save(self):
+    def test_generate_sensilla_visualization_with_save(self, tmp_path):
         """Test sensilla visualization generation with save path."""
         lengths = [10.0, 20.0, 30.0]
         diameters = [2.0, 3.0, 4.0]
         
-        # Test with save path
-        fig = generate_sensilla_visualization(lengths, diameters, save_path="/tmp/test.png")
+        target = tmp_path / "sensilla.png"
+        fig = generate_sensilla_visualization(lengths, diameters, save_path=str(target))
+        assert target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
         
         assert fig is not None
         assert len(fig.axes) == 2

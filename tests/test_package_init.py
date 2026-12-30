@@ -3,6 +3,10 @@ Real-data tests for the src package initialization surface.
 """
 
 import importlib
+import tomllib
+from datetime import date
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -22,7 +26,12 @@ class TestPackageInit:
     """Test package exports and metadata."""
 
     def test_version_info(self):
-        assert src.__version__ == "3.0.0"
+        from src import ant_stack
+
+        with (Path(__file__).resolve().parents[1] / "pyproject.toml").open("rb") as stream:
+            version = tomllib.load(stream)["project"]["version"]
+        assert src.__version__ == ant_stack.__version__ == version
+        assert get_package_info()["version"] == version
         assert isinstance(src.__author__, str)
         assert len(src.__author__) > 0
 
@@ -149,6 +158,7 @@ class TestPackageCompatibility:
         parts = src.__version__.split(".")
         assert len(parts) == 3
         assert all(part.isdigit() for part in parts)
+        assert date(*map(int, parts)).strftime("%Y.%m.%d") == src.__version__
 
     def test_module_docstring(self):
         assert src.__doc__ is not None
