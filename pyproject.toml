@@ -10,6 +10,59 @@
 requires = ["setuptools>=69.0"]
 build-backend = "setuptools.build_meta"
 
+# The codebase imports its own modules as ``src.*`` (``from src.core import ...``),
+# so the installed wheel ships the ``src`` package. The legacy top-level package
+# and module names are kept as well so ``import ant_stack.antbody`` and other
+# pre-existing installed import paths keep resolving.
+[tool.setuptools]
+package-dir = {"" = "src", "src" = "src"}
+packages = [
+    "src",
+    "ant_stack",
+    "src.ant_stack",
+    "case_studies",
+    "src.case_studies",
+    "case_studies.detection_limits",
+    "src.case_studies.detection_limits",
+    "case_studies.environmental_channel",
+    "src.case_studies.environmental_channel",
+    "case_studies.neural_encoding",
+    "src.case_studies.neural_encoding",
+    "case_studies.plasmonic_geometry",
+    "src.case_studies.plasmonic_geometry",
+    "case_studies.sensilla_array_directionality",
+    "src.case_studies.sensilla_array_directionality",
+    "case_studies.spectral_unmixing",
+    "src.case_studies.spectral_unmixing",
+    "figures",
+    "src.figures",
+    "viz",
+    "src.viz",
+]
+py-modules = [
+    "behavioral",
+    "behavioral_stats",
+    "config",
+    "core",
+    "fermi_estimation",
+    "figure_artifacts",
+    "figure_registry_builder",
+    "figure_registry_contract",
+    "glossary_gen",
+    "insect_analysis",
+    "integrated_analysis",
+    "integrated_analyzer_figures",
+    "integrated_figures",
+    "integrated_figures_panels",
+    "manuscript_fixtures",
+    "manuscript_variables",
+    "meta_material_framework",
+    "sensilla",
+    "spectroscopy",
+    "visualization",
+    "web_crossrefs",
+]
+
 [project]
 name = "cohereants"
 version = "2026.12.30"
